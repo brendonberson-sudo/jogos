@@ -1,6 +1,6 @@
 (()=>{
 const $=id=>document.getElementById(id);
-let GAMES=[],cat='Todos',term='',cur=null;
+let GAMES=[],cat='Todos',term='',cur=null,ready=false;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const grad=g=>`linear-gradient(135deg,${g.colors[0]},${g.colors[1]})`;
 const url=g=>`games/${g.slug}/index.html?v=${g.v||1}`;
@@ -35,18 +35,18 @@ function size(g){
 function open(slug,push=true){
   const g=GAMES.find(x=>x.slug===slug);if(!g)return;
   if(!g.ready){toast(`“${g.title}” chega em breve!`);return}
-  cur=g;$('mTitle').textContent=g.title;$('mIcon').textContent=g.emoji;
+  cur=g;ready=false;$('mTitle').textContent=g.title;$('mIcon').textContent=g.emoji;
   const f=$('mFrame');f.querySelector('iframe')?.remove();$('spin').classList.remove('off');
   const fr=document.createElement('iframe');fr.title=g.title;fr.allow='autoplay; fullscreen; accelerometer; gyroscope; vibrate; gamepad';fr.allowFullscreen=true;
   f.querySelector('.fail')?.remove();clearTimeout(open.t1);clearTimeout(open.t2);
-  fr.addEventListener('load',()=>{if(g.handshake){open.t2=setTimeout(()=>{if(!$('modal').hidden&&cur===g)fail(g)},12000)}else open.t1=setTimeout(()=>$('spin').classList.add('off'),600)});
+  fr.addEventListener('load',()=>{if(ready){$('spin').classList.add('off')}else if(g.handshake){open.t2=setTimeout(()=>{if(!$('modal').hidden&&cur===g&&!ready)fail(g)},12000)}else open.t1=setTimeout(()=>$('spin').classList.add('off'),600)});
   $('mTab').href=url(g);fr.src=url(g);f.appendChild(fr);
   size(g);$('modal').hidden=false;document.body.classList.add('lock');
   if(push)history.pushState({g:slug},'','#jogo='+slug);
   setTimeout(()=>fr.focus(),50);
 }
 addEventListener('message',e=>{
-  if(e.data==='game-ready'&&cur){clearTimeout(open.t2);$('spin').classList.add('off');return}
+  if(e.data==='game-ready'&&cur){ready=true;clearTimeout(open.t2);$('spin').classList.add('off');$('mFrame').querySelector('.fail')?.remove();return}
   const d=e.data,fr=$('mFrame').querySelector('iframe');
   if(d&&d.type==='score'&&cur&&fr&&e.source===fr.contentWindow&&d.game===cur.slug)onScore(cur,Math.floor(+d.score||0));
 });
