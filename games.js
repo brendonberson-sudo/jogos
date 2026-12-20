@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221i",
+    "v": "20261221j",
     "ranking": true,
     "featured": true
   },
@@ -33,7 +33,31 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221i"
+    "v": "20261221j"
+  },
+  {
+    "slug": "jogo-da-velha",
+    "cover": "covers/jogo-da-velha.jpg",
+    "title": "Velha Fantasma",
+    "tag": "Estratégia",
+    "desc": "O jogo da velha que nunca empata: só 3 peças por vez, e a mais antiga vira fantasma! Jogue contra o computador ou online.",
+    "emoji": "👻",
+    "colors": ["#7a4fe0", "#2a1a6b"],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221j"
+  },
+  {
+    "slug": "damas-magicas",
+    "cover": "covers/damas-magicas.jpg",
+    "title": "Damas Mágicas",
+    "tag": "Estratégia",
+    "desc": "Damas com estrelas mágicas: termine uma captura numa ⭐ e sua peça vira dama! Contra o computador ou online.",
+    "emoji": "👑",
+    "colors": ["#3fa0ff", "#ff8f2e"],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221j"
   },
   {
     "slug": "ferro-e-forca",
@@ -74,7 +98,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221i"
+    "v": "20261221j"
   },
   {
     "slug": "shooberry",
@@ -89,7 +113,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221i"
+    "v": "20261221j"
   },
   {
     "slug": "counter-call",
@@ -104,7 +128,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221i"
+    "v": "20261221j"
   },
   {
     "slug": "space-sky",
@@ -119,7 +143,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221i"
+    "v": "20261221j"
   },
   {
     "slug": "light-crossing",
@@ -134,6 +158,6 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221i"
+    "v": "20261221j"
   }
 ];
