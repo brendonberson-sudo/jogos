@@ -1,4 +1,4 @@
-# Brendon Berson Games — portal de jogos
+# JogosFlip — portal de jogos
 
 Site estático (HTML + CSS + JS), sem servidor nem build. Funciona em qualquer hospedagem de arquivos:
 Netlify, Vercel, Cloudflare Pages, GitHub Pages, Hostinger, etc. Basta enviar a pasta inteira.

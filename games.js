@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261220e",
+    "v": "20261221a",
     "ranking": true,
     "featured": true
   },
@@ -32,7 +32,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261220g"
+    "v": "20261221a"
   },
   {
     "slug": "ferro-e-forca",
