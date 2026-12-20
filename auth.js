@@ -56,7 +56,7 @@ async function flush(){const p=pend();for(const g in p){try{await submit(g,p[g],
 async function submit(game,score,noPend){
   score=Math.floor(score);if(!(score>0))return null;
   if(!sess){setPend(game,score);return null}
-  try{const t=await token();await raw('/rest/v1/rpc/submit_score',{token:t,body:{p_game:game,p_score:score}});return await myRank(game)}
+  try{const t=await token();await raw('/rest/v1/rpc/submit_score',{token:t,body:{p_game:game,p_score:score}});raw('/rest/v1/rpc/submit_score_semana',{token:t,body:{p_game:game,p_score:score}}).catch(()=>{});return await myRank(game)}
   catch(e){if(!noPend&&!e.net&&e.status!==401)return null;if(!noPend)setPend(game,score);throw e}
 }
 async function myRank(game){const t=await token();const r=await raw('/rest/v1/rpc/my_rank',{token:t,body:{p_game:game}});return r&&r[0]||null}
@@ -64,6 +64,10 @@ async function top(game,n=20){return await raw('/rest/v1/rpc/top_scores',{body:{
 async function vitoria(game,partida,res){const t=await token();await raw('/rest/v1/rpc/reportar_resultado',{token:t,body:{p_jogo:game,p_partida:partida,p_resultado:res}})}
 async function topW(game,n=20){return await raw('/rest/v1/rpc/top_vitorias',{body:{p_game:game,p_limit:n}})}
 async function myW(game){const t=await token();const r=await raw('/rest/v1/rpc/my_wins',{token:t,body:{p_game:game}});return r&&r[0]||null}
-window.Conta={vitoria,topW,myW,get user(){return sess},onChange:f=>subs.push(f),signup,login,logout,del,submit,top,myRank,checkNick,hasPending:()=>Object.keys(pend()).length>0};
+async function topX(game,n,wins,week){return await raw('/rest/v1/rpc/'+(wins?(week?'top_vitorias_semana':'top_vitorias'):(week?'top_scores_semana':'top_scores')),{body:{p_game:game,p_limit:n}})}
+async function myX(game,wins,week){const t=await token();const r=await raw('/rest/v1/rpc/'+(wins?(week?'my_wins_semana':'my_wins'):(week?'my_rank_semana':'my_rank')),{token:t,body:{p_game:game}});return r&&r[0]||null}
+async function setAvatar(a){const t=await token();await raw('/rest/v1/rpc/set_avatar',{token:t,body:{p_av:a}})}
+async function avatares(nicks){try{return await raw('/rest/v1/rpc/avatares',{body:{p_nicks:nicks}})}catch(e){return[]}}
+window.Conta={topX,myX,setAvatar,avatares,vitoria,topW,myW,get user(){return sess},onChange:f=>subs.push(f),signup,login,logout,del,submit,top,myRank,checkNick,hasPending:()=>Object.keys(pend()).length>0};
 if(sess)flush();
 })();

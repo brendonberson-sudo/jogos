@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221l",
+    "v": "20261221m",
     "ranking": true,
     "featured": true
   },
@@ -34,7 +34,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221l"
+    "v": "20261221m"
   },
   {
     "slug": "bolhao",
@@ -48,7 +48,7 @@ window.GAMES = [
     "colors": ["#3fa9ff", "#12365e"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221l"
+    "v": "20261221m"
   },
   {
     "slug": "jogo-da-velha",
@@ -61,7 +61,7 @@ window.GAMES = [
     "colors": ["#7a4fe0", "#2a1a6b"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221l"
+    "v": "20261221m"
   },
   {
     "slug": "damas-magicas",
@@ -74,7 +74,7 @@ window.GAMES = [
     "colors": ["#3fa0ff", "#ff8f2e"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221l"
+    "v": "20261221m"
   },
   {
     "slug": "ferro-e-forca",
@@ -115,7 +115,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221l"
+    "v": "20261221m"
   },
   {
     "slug": "shooberry",
@@ -130,7 +130,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221l"
+    "v": "20261221m"
   },
   {
     "slug": "counter-call",
@@ -145,7 +145,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221l"
+    "v": "20261221m"
   },
   {
     "slug": "space-sky",
@@ -160,7 +160,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221l"
+    "v": "20261221m"
   },
   {
     "slug": "light-crossing",
@@ -175,6 +175,6 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221l"
+    "v": "20261221m"
   }
 ];

@@ -6,20 +6,24 @@
 <title>JogosFlip · Jogos online grátis</title>
 <meta name="description" content="Jogos online grátis e divertidos. Escolha um jogo e jogue direto no navegador, no celular ou no computador.">
 <meta name="theme-color" content="#0b0d1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151a3a'/%3E%3Cpath d='M24 16l26 16-26 16z' fill='%23ffc93c'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261221l">
+<link rel="stylesheet" href="style.css?v=20261221m">
 </head>
 <body>
 <header class="top">
   <a class="logo" href="./"><span class="lg-i">▶</span><span>JOGOS<b>FLIP</b></span></a>
   <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar jogo..." autocomplete="off" aria-label="Buscar jogo"></label>
-  <div class="hbt"><button id="bRank" class="hb" aria-label="Ranking">🏆<span>Ranking</span></button><button id="bAcc" class="hb acc" aria-label="Entrar"><span id="accT">Entrar</span></button></div>
+  <div class="hbt"><button id="bPerf" class="hb" aria-label="Conquistas">🎖️<span>Conquistas</span></button><button id="bRank" class="hb" aria-label="Ranking">🏆<span>Ranking</span></button><button id="bAcc" class="hb acc" aria-label="Entrar"><span id="accT">Entrar</span></button></div>
 </header>
 
 <div class="layout">
 <main>
   <section class="hero" id="hero" hidden></section>
   <div class="chips" id="chips" role="tablist" aria-label="Categorias"></div>
+  <section id="daily" class="daily" hidden></section>
+  <section id="recent" hidden><h2 class="sec">Continue jogando</h2><div class="rrow" id="rrow"></div></section>
   <h2 class="sec">Todos os jogos</h2>
   <section class="grid" id="grid" aria-live="polite"></section>
   <p class="empty" id="empty" hidden>Nenhum jogo encontrado.</p>
@@ -27,7 +31,7 @@
 <aside class="side" id="side" aria-label="Painel do site"></aside>
 </div>
 
-<footer class="foot">Os jogos salvam seu progresso neste aparelho · <a href="privacidade.html">Privacidade</a> · <a href="creditos.html">Créditos</a></footer>
+<footer class="foot">Os jogos salvam seu progresso neste aparelho · <a href="pais.html">Para os pais</a> · <a href="privacidade.html">Privacidade</a> · <a href="creditos.html">Créditos</a></footer>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="mback" id="mBack"></div>
@@ -35,6 +39,7 @@
     <div class="mbar">
       <div class="mt"><span class="mi" id="mIcon"></span><b id="mTitle"></b></div>
       <div class="mbt">
+        <button id="mShare" title="Compartilhar no WhatsApp" aria-label="Compartilhar">📣</button>
         <a id="mTab" class="mlink" href="#" target="_blank" rel="noopener" title="Abrir em nova aba" aria-label="Abrir em nova aba">↗</a>
         <button id="mRank" title="Ranking" aria-label="Ranking do jogo">🏆</button>
         <button id="mReload" title="Reiniciar" aria-label="Reiniciar jogo">↻</button>
@@ -81,15 +86,26 @@
     <button class="px" data-x="rank" aria-label="Fechar">✕</button>
     <h2 id="rTitle">🏆 Ranking</h2>
     <div class="chips" id="rTabs"></div>
+    <div class="seg" id="rSeg"><button data-wk="0" class="on">Sempre</button><button data-wk="1">Esta semana</button></div>
     <div id="rMe" class="me" hidden></div>
     <ol id="rList" class="rl"></ol>
     <p id="rMsg" class="mut"></p>
   </div>
 </div>
+<div class="modal sm" id="perf" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="mback" data-x="perf"></div>
+  <div class="panel wide">
+    <button class="px" data-x="perf" aria-label="Fechar">✕</button>
+    <h2 id="pTitle">🎖️ Minhas conquistas</h2>
+    <div id="pBody"></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
-<script src="games.js?v=20261221l"></script>
-<script src="auth.js?v=20261221l"></script>
-<script src="side.js?v=20261221l"></script>
-<script src="app.js?v=20261221l"></script>
+<script src="games.js?v=20261221m"></script>
+<script src="auth.js?v=20261221m"></script>
+<script src="extra.js?v=20261221m"></script>
+<script src="side.js?v=20261221m"></script>
+<script src="app.js?v=20261221m"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
