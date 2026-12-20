@@ -1,0 +1,59 @@
+/* Lista de jogos do portal. Para adicionar um jogo: crie a pasta games/<slug>/ com o index.html do jogo,
+   adicione um item aqui e marque "ready": true. */
+window.GAMES = [
+  {
+    "slug": "corre-andrew",
+    "title": "Corre, Andrew!",
+    "tag": "Ação",
+    "desc": "Corrida infinita em 3D: pegue moedas e poderes, desvie de barreiras e buracos, enfrente o chefão e visite a Lua.",
+    "cover": "covers/corre-andrew.jpg",
+    "emoji": "🏃",
+    "colors": [
+      "#ff9a3c",
+      "#ff3d77"
+    ],
+    "aspect": "9/16",
+    "ready": true,
+    "handshake": true,
+    "featured": true
+  },
+  {
+    "slug": "xadrez-de-guerra",
+    "title": "Xadrez de Guerra",
+    "tag": "Estratégia",
+    "desc": "Xadrez 3D de batalha medieval, com lutas entre as peças, poderes e sons.",
+    "emoji": "♟️",
+    "colors": [
+      "#5b6cff",
+      "#1d2250"
+    ],
+    "aspect": "auto",
+    "ready": false
+  },
+  {
+    "slug": "ferro-e-forca",
+    "title": "Ferro & Força",
+    "tag": "RPG",
+    "desc": "RPG de crime em um mundo medieval: monte sua gangue e domine a cidade.",
+    "emoji": "⚔️",
+    "colors": [
+      "#c0392b",
+      "#3a1010"
+    ],
+    "aspect": "9/16",
+    "ready": false
+  },
+  {
+    "slug": "escolinha-da-matematica",
+    "title": "Escolinha da Matemática",
+    "tag": "Educativo",
+    "desc": "Jogo de matemática com visual de sala de aula, 8 turmas dos 5 anos ao ensino superior, provas e boletim.",
+    "emoji": "🧮",
+    "colors": [
+      "#27ae60",
+      "#0e4d3a"
+    ],
+    "aspect": "auto",
+    "ready": false
+  }
+];

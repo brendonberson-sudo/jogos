@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brendon Berson Games · Jogos online grátis</title>
+<meta name="description" content="Jogos online feitos por Brendon Berson. Escolha um jogo e jogue direto no navegador, no celular ou no computador.">
+<meta name="theme-color" content="#0b0d1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151a3a'/%3E%3Cpath d='M24 16l26 16-26 16z' fill='%23ffc93c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./"><span class="lg-i">▶</span><span>BRENDON BERSON <b>GAMES</b></span></a>
+  <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar jogo..." autocomplete="off" aria-label="Buscar jogo"></label>
+</header>
+
+<main>
+  <section class="hero" id="hero" hidden></section>
+  <div class="chips" id="chips" role="tablist" aria-label="Categorias"></div>
+  <h2 class="sec">Todos os jogos</h2>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <p class="empty" id="empty" hidden>Nenhum jogo encontrado.</p>
+</main>
+
+<footer class="foot">Feito com ❤️ por <b>Brendon Berson</b> · Os jogos salvam seu progresso neste aparelho.</footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mback" id="mBack"></div>
+  <div class="mbox" id="mBox">
+    <div class="mbar">
+      <div class="mt"><span class="mi" id="mIcon"></span><b id="mTitle"></b></div>
+      <div class="mbt">
+        <a id="mTab" class="mlink" href="#" target="_blank" rel="noopener" title="Abrir em nova aba" aria-label="Abrir em nova aba">↗</a>
+        <button id="mReload" title="Reiniciar" aria-label="Reiniciar jogo">↻</button>
+        <button id="mFull" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+        <button id="mClose" title="Fechar (Esc)" aria-label="Fechar jogo">✕</button>
+      </div>
+    </div>
+    <div class="mframe" id="mFrame">
+      <div class="spin" id="spin"><i></i><span>Carregando…</span></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
