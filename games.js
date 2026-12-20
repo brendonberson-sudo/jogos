@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261220b",
+    "v": "20261220e",
     "ranking": true,
     "featured": true
   },

@@ -128,6 +128,7 @@ body.rebeca .pill i:not(.spi){background:radial-gradient(circle at 35% 30%,#a868
 .ac em{font-style:normal;font-weight:900;font-size:13px;color:#d9b6ff}
 .bdg{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#ff3b5c;font-size:11px;margin-left:6px;vertical-align:1px;padding:0 5px}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 52%,rgba(0,0,0,.42) 130%)}
+.xchg{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:800;margin:6px 12px 2px;text-align:center}.xchg .btn{padding:8px 16px;font-size:14px;margin:0}
 </style>
 </head>
 <body>
@@ -192,6 +193,7 @@ body.rebeca .pill i:not(.spi){background:radial-gradient(circle at 35% 30%,#a868
   <div class="shopTop"><button class="btn g" id="bShopBack" style="padding:9px 18px;font-size:15px">‹ Voltar</button><div class="pill"><i class="spi"></i><span id="wl2">0</span></div></div>
   <canvas id="shopCv" width="240" height="250"></canvas>
   <div id="shopName"></div><div id="shopSub"></div>
+  <div class="xchg"><span id="xT"></span><button class="btn g" id="xBtn">TROCAR</button></div>
   <div class="tabs" id="shopTabs"></div>
   <div class="grid" id="shopGrid"></div>
   <div class="hint">As moedas especiais roxas aparecem de forma aleatória nas fases, em média uma a cada 450 m.</div>
@@ -4609,14 +4611,14 @@ const pl={lane:1,x:0,y:0,vy:0,ground:true,slide:0,phase:0,falling:false,fallT:0,
 const pw={magnet:0,x2:0,wings:0,turbo:0,storm:0,slow:0,djump:0,pet:0};let stormT=0,nextMile=500;
 const PWI={magnet:{c:'#e8344e',t:'U',n:'Ímã'},x2:{c:'#ffb020',t:'x2',n:'Moedas x2'},shield:{c:'#2f9bff',t:'◆',n:'Escudo'},wings:{c:'#9b5cff',t:'W',n:'Asas'},turbo:{c:'#ff6a1a',t:'⚡',n:'Turbo'},storm:{c:'#ffd23a',t:'$',n:'Chuva de moedas'},slow:{c:'#35d0ff',t:'◔',n:'Tempo lento'},djump:{c:'#3ddc84',t:'↑↑',n:'Pulo duplo'},pet:{c:'#ff7ab8',t:'♥',n:'Mascote'},spring:{c:'#7dff4a',t:'↑',n:'Mola'}};
 const boss={on:false,next:650,t:0,thr:0,dur:22,balls:0,z:0,arm:0};
-let obs=[],cns=[],pups=[],holes=[],scen=[],parts=[],amb=[],nextZ=60,nextSc=0,nextPup=300,nextSp=220;
+let obs=[],cns=[],pups=[],holes=[],scen=[],parts=[],amb=[],nextZ=60,nextSc=0,nextPup=300,nextSp=220,nextSpring=1200;
 const JT=.72,JP=2.6,GRAV=8*JP/(JT*JT),JV=GRAV*JT/2;
 
 function resetGame(){
   Object.assign(game,{dist:0,coins:0,sc:0,speed:20,t:0,dyingT:0,shake:0,combo:0,comboT:0,lastBiome:-1,flash:0});
   Object.assign(pl,{lane:1,x:0,y:0,vy:0,ground:true,slide:0,phase:0,falling:false,fallT:0,alpha:1,invuln:0,shield:false,fly:0,queueSlide:false,landT:0,dustT:0,dj:false,top:0});
   pw.magnet=pw.x2=pw.wings=pw.turbo=pw.storm=pw.slow=pw.djump=pw.pet=0;boss.on=false;boss.next=650;boss.t=0;boss.balls=0;stormT=0;nextMile=500;
-  obs=[];cns=[];pups=[];holes=[];scen=[];parts=[];fliers=[];flT=.4;nextZ=70;nextSc=0;nextPup=250;nextSp=rnd(200,330);
+  obs=[];cns=[];pups=[];holes=[];scen=[];parts=[];fliers=[];flT=.4;nextZ=70;nextSc=0;nextPup=250;nextSp=rnd(200,330);nextSpring=1200;
   camX=0;camZ=-PZ;
   for(let z=-5;z<FAR;z+=0)z=spawnScen(z);
   gen();
@@ -4674,7 +4676,7 @@ function pMix(z,dif){
   return 9;
 }
 function pPower(z){
-  const types=['magnet','x2','shield','wings','turbo','storm','djump','pet','djump','pet','turbo','storm'],l=ri(0,2);let t=pick(types);if(game.dist>250&&!game.bonus&&Math.random()<.25)t='spring';
+  const types=['magnet','x2','shield','wings','turbo','storm','djump','pet','djump','pet','turbo','storm'],l=ri(0,2);let t=pick(types);if(game.dist>=nextSpring&&!game.bonus&&Math.random()<.1){t='spring';nextSpring=game.dist+4000}else if(t==='spring')t='turbo';
   pups.push({type:t,x:LANES[l],y:1.2,z,got:false});
   coinLine(l,z-8,4);coinLine(l,z+4,4);
   return 12;
@@ -5278,7 +5280,7 @@ const UPG=[
  {id:'djump',n:'Pulo Duplo Longo',lv:[8,16,28],d:'+25% de duração por nível'},
  {id:'pet',n:'Mascote Fiel',lv:[8,16,28],d:'+25% de duração por nível'},
  {id:'turbo',n:'Turbo Extra',lv:[10,20,32],d:'+25% de duração por nível'}];
-let wallet=store.get('sc',0),inv=store.get('inv',{}),
+let bank=store.get('cb',null),wallet=store.get('sc',0),inv=store.get('inv',{}),
     eq=store.get('eq',{andrew:{outfit:'tee',head:'cap',trail:'none'},rebeca:{outfit:'chef',head:'toque',trail:'none'}});
 for(const k of['andrew','rebeca']){if(!eq[k])eq[k]={outfit:OUT[k][0].id,head:HEADS[k][1].id,trail:'none'};for(const d in DEFSEL)if(!eq[k][d])eq[k][d]=DEFSEL[d]}
 const lvl=id=>inv['u:'+id]|0,dur=k=>PWD[k]*(1+.25*lvl(k));
@@ -6678,8 +6680,14 @@ function shInfo(){
   if(shOwn(it))return{it,label:'EQUIPAR',dis:false,sub:'Você tem este item'};
   return{it,label:`COMPRAR · ${it.price}`,dis:wallet<it.price,price:it.price,sub:wallet<it.price?`Faltam ${it.price-wallet} moedas especiais`:'Experimente e compre'};
 }
+function updX(){
+  const b=bank||0,n=Math.floor(b/1000),x=$('xBtn');
+  $('xT').textContent=`🪙 ${fmt(b)} moedas guardadas · 1.000 = 1 moeda especial`;
+  x.textContent=n>0?`TROCAR ${fmt(n*1000)} → ${n}`:`FALTAM ${fmt(1000-b%1000)}`;x.disabled=n<1;
+}
+$('xBtn').onclick=()=>{const n=Math.floor((bank||0)/1000);if(n<1)return;bank-=n*1000;wallet+=n;store.set('cb',bank);store.set('sc',wallet);SFX.special&&SFX.special();updWallet();renderShop()};
 function renderShop(){
-  updWallet();
+  updWallet();updX();
   $('shopTabs').innerHTML=TABS.map(([k,n])=>`<button class="tab${k===shTab?' on':''}" data-t="${k}">${n}</button>`).join('');
   const its=shItems();
   $('shopGrid').innerHTML=its.map(it=>{
@@ -6715,6 +6723,7 @@ function drawShopPreview(){
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const STK=['coins','dist','sc','pw','near','combo','boss','ramp'];
 let LS=Object.assign({coins:0,dist:0,sc:0,pw:0,near:0,combo:0,boss:0,ramp:0,runs:0,buy:0,pws:{},chars:{},ach:{}},store.get('ls',{}));
+if(bank===null){bank=LS.coins||0;store.set('cb',bank)}
 let DM=store.get('dm',null);if(!DM||DM.d!==todayKey())DM={d:todayKey(),s:{},claimed:{}};
 let stDirty=false;
 function stat(k,n,mx,tag){
@@ -6933,8 +6942,9 @@ function finish(){
   $('oDn').textContent=d>bd?'NOVO RECORDE!':'Recorde: '+fmt(bd)+' m';
   $('oCn').textContent=c>bc?'NOVO RECORDE!':'Recorde: '+fmt(bc);
   if(d>bd)store.set(rk('bd'),d);if(c>bc)store.set(rk('bc'),c);
+  bank=(bank||0)+c;store.set('cb',bank);
   try{if(parent!==window)parent.postMessage({type:'score',game:'corre-andrew',score:d},'*')}catch(e){}
-  $('oS').textContent=game.sc>0?`+${game.sc} moeda${game.sc>1?'s':''} especia${game.sc>1?'is':'l'} · total ${wallet}`:'Nenhuma moeda especial desta vez. Procure as roxas!';
+  $('oS').innerHTML=(game.sc>0?`+${game.sc} moeda${game.sc>1?'s':''} especia${game.sc>1?'is':'l'} · total ${wallet}`:'Nenhuma moeda especial desta vez. Procure as roxas!')+`<br>🪙 +${fmt(c)} guardadas · total ${fmt(bank)} · troque 1.000 por 1 moeda especial na loja`;
   updWallet();$('hud').style.display='none';
   game.rec=d>bd&&d>=60;game.recT=0;
   if(game.rec){startRec(d)}else $('over').classList.add('on');
