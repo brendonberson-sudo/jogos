@@ -21,17 +21,18 @@ window.GAMES = [
     "featured": true
   },
   {
-    "slug": "xadrez-de-guerra",
-    "title": "Xadrez de Guerra",
+    "slug": "xadrez-magico",
+    "title": "Xadrez Mágico",
     "tag": "Estratégia",
-    "desc": "Xadrez 3D de batalha medieval, com lutas entre as peças, poderes e sons.",
+    "desc": "Xadrez 3D divertido: cada captura vira uma brincadeira com bolhas, estrelas e confete!",
     "emoji": "♟️",
     "colors": [
       "#5b6cff",
       "#1d2250"
     ],
     "aspect": "auto",
-    "ready": false
+    "ready": true,
+    "v": "20261220f"
   },
   {
     "slug": "ferro-e-forca",
