@@ -7,7 +7,7 @@
 <meta name="description" content="Jogos online grátis e divertidos. Escolha um jogo e jogue direto no navegador, no celular ou no computador.">
 <meta name="theme-color" content="#0b0d1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151a3a'/%3E%3Cpath d='M24 16l26 16-26 16z' fill='%23ffc93c'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261221g">
+<link rel="stylesheet" href="style.css?v=20261221h">
 </head>
 <body>
 <header class="top">
@@ -16,6 +16,7 @@
   <div class="hbt"><button id="bRank" class="hb" aria-label="Ranking">🏆<span>Ranking</span></button><button id="bAcc" class="hb acc" aria-label="Entrar"><span id="accT">Entrar</span></button></div>
 </header>
 
+<div class="layout">
 <main>
   <section class="hero" id="hero" hidden></section>
   <div class="chips" id="chips" role="tablist" aria-label="Categorias"></div>
@@ -23,6 +24,8 @@
   <section class="grid" id="grid" aria-live="polite"></section>
   <p class="empty" id="empty" hidden>Nenhum jogo encontrado.</p>
 </main>
+<aside class="side" id="side" aria-label="Painel do site"></aside>
+</div>
 
 <footer class="foot">Os jogos salvam seu progresso neste aparelho · <a href="privacidade.html">Privacidade</a> · <a href="creditos.html">Créditos</a></footer>
 
@@ -84,8 +87,9 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="games.js?v=20261221g"></script>
-<script src="auth.js?v=20261221g"></script>
-<script src="app.js?v=20261221g"></script>
+<script src="games.js?v=20261221h"></script>
+<script src="auth.js?v=20261221h"></script>
+<script src="side.js?v=20261221h"></script>
+<script src="app.js?v=20261221h"></script>
 </body>
 </html>

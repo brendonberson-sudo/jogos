@@ -2,13 +2,29 @@
 *{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
 body{background:radial-gradient(1200px 600px at 20% -10%,#232a73 0,transparent 60%),radial-gradient(900px 500px at 100% 10%,#4a1d6e 0,transparent 55%),var(--bg);color:var(--tx);font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 1120px)/2));background:rgba(11,13,31,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100vw - 1240px)/2 + 16px));background:rgba(11,13,31,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
 .logo{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none;font-weight:900;letter-spacing:1.5px;font-size:15px}
 .logo b{color:var(--gold)}.lg-i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#ffc93c,#ff7a2f);color:#2a1600;font-size:14px;box-shadow:0 4px 14px rgba(255,160,40,.4)}
 .search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 14px;min-width:0;flex:0 1 260px}
 .search input{background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:15px;width:100%;min-width:0}
 .search input::placeholder{color:var(--mut)}.search:focus-within{border-color:var(--gold)}
-main{max-width:1120px;margin:0 auto;padding:24px 16px 60px}
+.layout{max-width:1240px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}
+main{min-width:0;padding:24px 0 60px}
+.side{position:sticky;top:76px;padding-top:24px;display:flex;flex-direction:column;gap:14px}
+.sbox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px}
+.sbox h3{font-size:15px;margin-bottom:10px}
+.sbox.on{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(60,200,120,.22),rgba(255,255,255,.05));border-color:rgba(90,230,150,.4)}
+.sdot{width:14px;height:14px;border-radius:50%;background:#4be08a;box-shadow:0 0 0 0 rgba(75,224,138,.7);animation:pl 1.8s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 12px rgba(75,224,138,0)}100%{box-shadow:0 0 0 0 rgba(75,224,138,0)}}
+.sbig{font-size:34px;font-weight:900;line-height:1}.sm{font-size:13px;color:var(--mut);margin-top:2px}
+.sl{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.sl button{width:100%;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left;font-weight:800;font-size:14px}
+.sl button:hover{background:rgba(255,255,255,.14)}
+.sl .st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl .se{font-size:20px}.sl small{color:var(--mut);font-weight:700}.sl b{color:#4be08a}
+.sn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a1600;font-size:12px;font-weight:900;flex:none}
+.smut{font-size:13px;color:var(--mut);line-height:1.4}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static;order:-1;padding-top:14px;flex-direction:row;align-items:flex-start;overflow-x:auto;scrollbar-width:none}.side::-webkit-scrollbar{display:none}.sbox{flex:none;width:250px}.sbox.on{width:190px}main{padding-top:6px}}
 .hero{position:relative;border-radius:28px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;padding:28px;margin-bottom:26px;box-shadow:0 30px 60px rgba(0,0,0,.45);isolation:isolate}
 .hero .bg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:-2;transform:scale(1.04);animation:kb 18s ease-in-out infinite alternate}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,10,28,.92) 0,rgba(8,10,28,.55) 55%,rgba(8,10,28,.1)),linear-gradient(0deg,rgba(8,10,28,.8),transparent 60%)}

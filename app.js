@@ -44,6 +44,7 @@ function open(slug,push=true){
   size(g);$('modal').hidden=false;document.body.classList.add('lock');
   if(push)history.pushState({g:slug},'','#jogo='+slug);
   setTimeout(()=>fr.focus(),50);
+  window.Side&&Side.opened(slug);
 }
 addEventListener('message',e=>{
   if(e.data==='game-ready'&&cur){ready=true;clearTimeout(open.t2);$('spin').classList.add('off');$('mFrame').querySelector('.fail')?.remove();return}
@@ -57,7 +58,7 @@ function fail(g){
 }
 function close(back=true){
   if($('modal').hidden)return;
-  $('modal').hidden=true;document.body.classList.remove('lock');$('mFrame').querySelector('iframe')?.remove();cur=null;hideHint();
+  $('modal').hidden=true;document.body.classList.remove('lock');$('mFrame').querySelector('iframe')?.remove();cur=null;hideHint();window.Side&&Side.closed();
   if(back&&location.hash.startsWith('#jogo='))history.back();
 }
 document.addEventListener('click',e=>{
