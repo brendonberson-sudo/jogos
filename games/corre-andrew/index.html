@@ -4610,14 +4610,14 @@ const game={state:'menu',dist:0,coins:0,sc:0,camIn:9,bonus:null,rec:false,dram:0
 const pl={lane:1,x:0,y:0,vy:0,ground:true,slide:0,phase:0,falling:false,fallT:0,alpha:1,invuln:0,shield:false,fly:0,queueSlide:false,landT:0,dustT:0,dj:false,top:0};
 const pw={magnet:0,x2:0,wings:0,turbo:0,storm:0,slow:0,djump:0,pet:0};let stormT=0,nextMile=500;
 const PWI={magnet:{c:'#e8344e',t:'U',n:'Ímã'},x2:{c:'#ffb020',t:'x2',n:'Moedas x2'},shield:{c:'#2f9bff',t:'◆',n:'Escudo'},wings:{c:'#9b5cff',t:'W',n:'Asas'},turbo:{c:'#ff6a1a',t:'⚡',n:'Turbo'},storm:{c:'#ffd23a',t:'$',n:'Chuva de moedas'},slow:{c:'#35d0ff',t:'◔',n:'Tempo lento'},djump:{c:'#3ddc84',t:'↑↑',n:'Pulo duplo'},pet:{c:'#ff7ab8',t:'♥',n:'Mascote'},spring:{c:'#7dff4a',t:'↑',n:'Mola'}};
-const boss={on:false,next:650,t:0,thr:0,dur:22,balls:0,z:0,arm:0};
+const boss={on:false,next:1600,t:0,thr:0,dur:22,balls:0,z:0,arm:0};
 let obs=[],cns=[],pups=[],holes=[],scen=[],parts=[],amb=[],nextZ=60,nextSc=0,nextPup=300,nextSp=220,nextSpring=1200;
 const JT=.72,JP=2.6,GRAV=8*JP/(JT*JT),JV=GRAV*JT/2;
 
 function resetGame(){
   Object.assign(game,{dist:0,coins:0,sc:0,speed:20,t:0,dyingT:0,shake:0,combo:0,comboT:0,lastBiome:-1,flash:0});
   Object.assign(pl,{lane:1,x:0,y:0,vy:0,ground:true,slide:0,phase:0,falling:false,fallT:0,alpha:1,invuln:0,shield:false,fly:0,queueSlide:false,landT:0,dustT:0,dj:false,top:0});
-  pw.magnet=pw.x2=pw.wings=pw.turbo=pw.storm=pw.slow=pw.djump=pw.pet=0;boss.on=false;boss.next=650;boss.t=0;boss.balls=0;stormT=0;nextMile=500;
+  pw.magnet=pw.x2=pw.wings=pw.turbo=pw.storm=pw.slow=pw.djump=pw.pet=0;boss.on=false;boss.next=1600;boss.t=0;boss.balls=0;stormT=0;nextMile=500;
   obs=[];cns=[];pups=[];holes=[];scen=[];parts=[];fliers=[];flT=.4;nextZ=70;nextSc=0;nextPup=250;nextSp=rnd(200,330);nextSpring=1200;
   camX=0;camZ=-PZ;
   for(let z=-5;z<FAR;z+=0)z=spawnScen(z);
@@ -4724,7 +4724,7 @@ function updBonus(dt){
       $('biome').textContent='🌙 FASE BÔNUS · LUA';toast('FASE BÔNUS! Gravidade baixa: pule alto e pegue tudo!');SFX.special&&SFX.special()}
   }else if(b.ph==='moon'){
     pl.invuln=99;
-    if(b.t>=17){const got=g.coins-b.c0;g.flash=1;clearWorldAll();g.bonus=null;nextZ=g.dist+70;nextSc=g.dist-8;boss.next=Math.max(boss.next,g.dist+450);
+    if(b.t>=17){const got=g.coins-b.c0;g.flash=1;clearWorldAll();g.bonus=null;nextZ=g.dist+70;nextSc=g.dist-8;boss.next=Math.max(boss.next,g.dist+1200);
       pl.y=12;pl.vy=0;pl.ground=false;pl.invuln=2.6;g.lastBiome=-1;pop('BÔNUS LUNAR: +'+got,'#9fe8ff');SFX.power&&SFX.power()}
   }
 }
@@ -4821,7 +4821,7 @@ function updBoss(dt){
     boss.thr=Math.max(.75,rnd(1.0,1.7)-boss.t*.025);boss.arm=1;boss.balls++;
   }
   if(boss.t>=boss.dur){
-    boss.on=false;boss.next=Math.max(boss.next+1000,D+400);stat('boss',1);g.coins+=25;stat('coins',25);wallet++;store.set('sc',wallet);g.sc++;
+    boss.on=false;boss.next=Math.max(boss.next+2500,D+1800);stat('boss',1);g.coins+=25;stat('coins',25);wallet++;store.set('sc',wallet);g.sc++;
     pop('CHEFÃO DERROTADO! +25','#ffe36a');g.flash=.5;SFX.special&&SFX.special();
     for(let i=0;i<5;i++)burst(pl.x,1.5,D+3,10,[255,210,60],6,1.1,.2,'star',.4);
     obs=obs.filter(o=>o.k!=='ball');
