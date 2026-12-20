@@ -37,6 +37,20 @@ window.GAMES = [
     "v": "20261221k"
   },
   {
+    "slug": "bolhao",
+    "ranking": true,
+    "unit": " pts",
+    "cover": "covers/bolhao.jpg",
+    "title": "Bolhão",
+    "tag": "Ação",
+    "desc": "Coma bolinhas para crescer e engula as bolhas menores, mas fuja das maiores! Divida a bolha para pegar os rivais.",
+    "emoji": "🫧",
+    "colors": ["#3fa9ff", "#12365e"],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221k"
+  },
+  {
     "slug": "jogo-da-velha",
     "wins": true,
     "cover": "covers/jogo-da-velha.jpg",

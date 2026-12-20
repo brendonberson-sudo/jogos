@@ -1,0 +1,203 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bolhão</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d2b4e;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,20,40,.72);z-index:5}
+.ov.off{display:none}
+.card{background:linear-gradient(#1c4f86,#12365e);border:3px solid #6cc4ff;border-radius:22px;padding:22px 24px;width:min(92vw,380px);text-align:center;box-shadow:0 10px 40px #0008}
+h1{margin:0 0 4px;font-size:34px;letter-spacing:1px}
+p{margin:6px 0;opacity:.9;font-size:14px}
+input{width:100%;font-size:20px;padding:10px;border-radius:12px;border:0;text-align:center;margin:10px 0;color:#123}
+.cores{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.cores i{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.cores i.on{border-color:#fff;transform:scale(1.15)}
+button{font-size:22px;font-weight:800;padding:12px 28px;border:0;border-radius:16px;background:#ffd23f;color:#3a2a00;cursor:pointer;margin-top:6px;box-shadow:0 4px 0 #b88f00}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b88f00}
+#hud{position:fixed;left:10px;top:10px;z-index:3;font-weight:800;text-shadow:0 2px 4px #000a;pointer-events:none}
+#hud small{display:block;font-weight:600;opacity:.85}
+#rank{position:fixed;right:10px;top:10px;z-index:3;font-size:13px;background:#0a1e3a99;border-radius:12px;padding:8px 10px;min-width:130px;pointer-events:none}
+#rank b{display:block;margin-bottom:3px}#rank div{display:flex;justify-content:space-between;gap:8px}#rank .me{color:#ffd23f;font-weight:800}
+.bt{position:fixed;bottom:22px;z-index:3;width:78px;height:78px;border-radius:50%;border:3px solid #fff8;background:#ffffff26;font-size:15px;font-weight:800;color:#fff;box-shadow:none;display:none;padding:0}
+#bSplit{right:22px}#bEj{right:112px;width:62px;height:62px;bottom:30px}
+.touch .bt{display:block}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;background:#0a1e3acc;border-radius:14px;padding:6px 14px;font-size:14px;pointer-events:none;opacity:0;transition:.4s}
+#msg.on{opacity:1}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud">Tamanho: <span id="sz">0</span><small id="best"></small></div>
+<div id="rank"></div>
+<button class="bt" id="bSplit">DIVIDIR</button><button class="bt" id="bEj">SOLTAR</button>
+<div id="msg"></div>
+<div class="ov" id="menu"><div class="card">
+<h1>🫧 Bolhão</h1>
+<p>Coma bolinhas para crescer e engula as bolhas menores. Fuja das maiores!</p>
+<input id="nick" maxlength="12" placeholder="Seu apelido" autocomplete="off">
+<div class="cores" id="cores"></div>
+<button id="bJogar">Jogar!</button>
+<p style="font-size:12px;margin-top:12px">🖱️ Mouse move · ESPAÇO divide · W solta massa<br>📱 Toque na tela para mover</p>
+</div></div>
+<div class="ov off" id="fim"><div class="card"><h1 id="fT">Você foi engolido!</h1><p id="fP"></p><button id="bDeNovo">Jogar de novo</button></div></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),cx=cv.getContext('2d');
+let W,H,DPR;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}rs();addEventListener('resize',rs);
+const touch='ontouchstart' in window||navigator.maxTouchPoints>0;if(touch)document.body.classList.add('touch');
+const M=5000,NP=2200,NB=22;
+const COR=['#ff5d73','#ffa23b','#ffd23f','#5fd068','#3fc8d8','#4f8cff','#a66bff','#ff7ad9'];
+const NOMES=['Pipoca','Bolota','Nuvem','Mingau','Tico','Zeca','Lulu','Bino','Chico','Fofa','Pingo','Biscoito','Gominha','Totó','Kiko','Jujuba','Nino','Mel','Bidu','Cacau'];
+let cor=0,pellets,cells,bots,me,cam={x:M/2,y:M/2,z:1},mouse={x:0,y:0},vivo=false,tempo=0,melhor=0,maxMassa=0,comidos=0,tinicio=0;
+try{melhor=+localStorage.getItem('bolhao.best')||0}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('bbg.sess'));if(s&&s.nick)$('nick').value=s.nick}catch(e){}
+$('cores').innerHTML=COR.map((c,i)=>`<i data-i="${i}" style="background:${c}" class="${i?'':'on'}"></i>`).join('');
+$('cores').onclick=e=>{const t=e.target.closest('i');if(!t)return;cor=+t.dataset.i;[...$('cores').children].forEach(x=>x.classList.toggle('on',x===t))};
+const R=m=>Math.sqrt(m)*6; // raio a partir da massa
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function pel(){return{x:rnd(20,M-20),y:rnd(20,M-20),c:COR[(Math.random()*8)|0]}}
+function novoBot(i){const m=Math.random()<.15?rnd(150,600):Math.random()<.5?rnd(15,40):rnd(25,120);
+  const b={nome:NOMES[(Math.random()*NOMES.length)|0],c:COR[(Math.random()*8)|0],cells:[],ai:{tx:0,ty:0,t:0},bot:true};
+  b.cells.push({x:rnd(100,M-100),y:rnd(100,M-100),m,vx:0,vy:0,b:{x:0,y:0,t:0},mg:0});return b}
+function nova(){
+  pellets=Array.from({length:NP},pel);
+  bots=Array.from({length:NB},novoBot);{const ns=[...NOMES].sort(()=>Math.random()-.5);bots.forEach((b,i)=>b.nome=ns[i%ns.length])}
+  me={nome:($('nick').value.trim()||'Você').slice(0,12),c:COR[cor],cells:[{x:M/2+rnd(-400,400),y:M/2+rnd(-400,400),m:20,vx:0,vy:0,b:{x:0,y:0,t:0},mg:0}],bot:false};
+  vivo=true;maxMassa=20;comidos=0;tinicio=performance.now();cam.z=1;
+}
+function mass(p){let s=0;for(const c of p.cells)s+=c.m;return s}
+function centro(p){let x=0,y=0,s=0;for(const c of p.cells){x+=c.x*c.m;y+=c.y*c.m;s+=c.m}return{x:x/s,y:y/s,m:s}}
+function vel(m){return 190/Math.pow(m,.2)} // maiores ficam mais lentas
+function mover(p,tx,ty,dt){
+  for(const c of p.cells){
+    const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy)||1,v=vel(c.m)*Math.min(1,d/(R(c.m)*.8));
+    c.x+=dx/d*v*dt;c.y+=dy/d*v*dt;
+    if(c.b.t>0){c.x+=c.b.x*dt;c.y+=c.b.y*dt;c.b.t-=dt;c.b.x*=.93;c.b.y*=.93}
+    if(c.mg>0)c.mg-=dt;
+    c.m=Math.max(10,c.m-c.m*.0006*dt*5*(c.m>200?1:0)); // perde um pouco se muito grande
+    c.x=Math.max(0,Math.min(M,c.x));c.y=Math.max(0,Math.min(M,c.y));
+  }
+  // separar/unir células do mesmo dono
+  const a=p.cells;
+  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
+    const p1=a[i],p2=a[j],dx=p2.x-p1.x,dy=p2.y-p1.y,d=Math.hypot(dx,dy)||1,mn=R(p1.m)+R(p2.m);
+    if(p1.mg>0||p2.mg>0){if(d<mn){const k=(mn-d)/2*Math.min(1,dt*8);p1.x-=dx/d*k;p1.y-=dy/d*k;p2.x+=dx/d*k;p2.y+=dy/d*k}}
+    else if(d<Math.max(R(p1.m),R(p2.m))*.7){p1.m+=p2.m;a.splice(j,1);j--}
+  }
+}
+function dividir(p){
+  if(p.cells.length>=8)return;const novas=[];
+  for(const c of p.cells){if(c.m<36||p.cells.length+novas.length>=8)continue;
+    const dx=(p.tx||0)-c.x,dy=(p.ty||0)-c.y,d=Math.hypot(dx,dy)||1;c.m/=2;
+    novas.push({x:c.x,y:c.y,m:c.m,vx:0,vy:0,b:{x:dx/d*520,y:dy/d*520,t:.45},mg:9+c.m*.03});c.mg=9+c.m*.03}
+  p.cells.push(...novas);
+}
+let sol=[];
+function soltar(p){
+  for(const c of p.cells){if(c.m<30)continue;const dx=(p.tx||0)-c.x,dy=(p.ty||0)-c.y,d=Math.hypot(dx,dy)||1;c.m-=6;
+    sol.push({x:c.x+dx/d*R(c.m),y:c.y+dy/d*R(c.m),vx:dx/d*420,vy:dy/d*420,t:.5,c:p.c,m:5})}
+}
+function comer(p,dt){
+  for(const c of p.cells){const r=R(c.m);
+    for(let i=pellets.length-1;i>=0;i--){const q=pellets[i];if(Math.abs(q.x-c.x)<r&&Math.abs(q.y-c.y)<r&&(q.x-c.x)**2+(q.y-c.y)**2<r*r){c.m+=2;pellets[i]=pel()}}
+    for(let i=sol.length-1;i>=0;i--){const q=sol[i];if(q.t<=0&&(q.x-c.x)**2+(q.y-c.y)**2<r*r){c.m+=q.m;sol.splice(i,1)}}
+  }
+}
+function engolir(a,b){ // a come células de b
+  let n=0;
+  for(const ca of a.cells){const ra=R(ca.m);
+    for(let i=b.cells.length-1;i>=0;i--){const cb=b.cells[i];
+      if(ca.m>cb.m*1.25){const d=Math.hypot(ca.x-cb.x,ca.y-cb.y);if(d<ra-R(cb.m)*.35){ca.m+=cb.m;b.cells.splice(i,1);n++}}}}
+  return n;
+}
+function ia(b,dt){
+  const ai=b.ai,c0=centro(b);ai.t-=dt;b.tx=ai.tx;b.ty=ai.ty;
+  if(ai.t>0)return;ai.t=rnd(.25,.6);
+  let fx=0,fy=0,alvo=null,ad=1e9,perigo=null,pd=1e9;const r0=R(c0.m);
+  const outros=[me,...bots];
+  for(const o of outros){if(o===b)continue;for(const c of o.cells){const dx=c.x-c0.x,dy=c.y-c0.y,d=Math.hypot(dx,dy);
+    if(d>900)continue;
+    if(c.m>c0.m*1.25&&d<pd){pd=d;perigo={dx,dy,d}}
+    else if(c0.m>c.m*1.35&&d<ad&&(o!==me||vivo)){ad=d;alvo={x:c.x,y:c.y}}}}
+  if(perigo&&perigo.d<r0*5+250){ai.tx=c0.x-perigo.dx*3;ai.ty=c0.y-perigo.dy*3;ai.t=.2;
+    ai.tx=Math.max(0,Math.min(M,ai.tx));ai.ty=Math.max(0,Math.min(M,ai.ty));return}
+  if(alvo&&ad<700){ai.tx=alvo.x;ai.ty=alvo.y;if(c0.m>120&&ad<r0*2.2&&Math.random()<.04&&b.cells.length<3){b.tx=alvo.x;b.ty=alvo.y;dividir(b)}return}
+  // procurar comida
+  let best=null,bd=1e9;for(let k=0;k<40;k++){const q=pellets[(Math.random()*pellets.length)|0],d=Math.hypot(q.x-c0.x,q.y-c0.y);if(d<bd){bd=d;best=q}}
+  if(best){ai.tx=best.x;ai.ty=best.y}
+}
+let ultFim=0;
+function morrer(){
+  vivo=false;const t=Math.round((performance.now()-tinicio)/1000);
+  const pts=Math.round(maxMassa);if(pts>melhor){melhor=pts;try{localStorage.setItem('bolhao.best',pts)}catch(e){}}
+  $('fT').textContent=pts>=melhor&&pts>40?'🏆 Novo recorde!':'Você foi engolido!';
+  $('fP').innerHTML=`Maior tamanho: <b>${pts}</b><br>Bolhas engolidas: <b>${comidos}</b> · Tempo: <b>${t}s</b><br>Seu recorde: ${melhor}`;
+  $('fim').classList.remove('off');
+  try{parent.postMessage({type:'score',game:'bolhao',score:pts},'*')}catch(e){}
+}
+function aviso(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>m.classList.remove('on'),2200)}
+function passo(dt){
+  tempo+=dt;
+  if(vivo){const w2={x:(mouse.x-W/2)/cam.z+cam.x,y:(mouse.y-H/2)/cam.z+cam.y};me.tx=w2.x;me.ty=w2.y;mover(me,me.tx,me.ty,dt);comer(me,dt)}
+  for(const q of sol){if(q.t>0){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92;q.t-=dt}}
+  for(let i=bots.length-1;i>=0;i--){const b=bots[i];ia(b,dt);mover(b,b.tx,b.ty,dt);comer(b,dt)}
+  // engolir
+  const todos=vivo?[me,...bots]:bots;
+  for(const a of todos)for(const b of todos){if(a===b)continue;const n=engolir(a,b);if(n&&a===me)comidos+=n}
+  for(let i=0;i<bots.length;i++)if(!bots[i].cells.length){bots[i]=novoBot();bots[i].nome=NOMES[(Math.random()*NOMES.length)|0];
+    // reaparece longe do jogador
+    if(vivo){const c=centro(me);const k=bots[i].cells[0];while(Math.hypot(k.x-c.x,k.y-c.y)<900){k.x=rnd(100,M-100);k.y=rnd(100,M-100)}}}
+  // bots enormes encolhem aos poucos para manter equilíbrio
+  if(vivo){const m=mass(me);if(m>maxMassa){maxMassa=m;}
+    if(!me.cells.length)morrer()}
+  while(pellets.length<NP)pellets.push(pel());
+}
+function desenharCel(c,p,lbl){
+  const r=R(c.m);cx.beginPath();cx.arc(c.x,c.y,r,0,7);cx.fillStyle=p.c;cx.fill();
+  cx.lineWidth=Math.max(3,r*.08);cx.strokeStyle='rgba(0,0,0,.28)';cx.stroke();
+  // brilho
+  cx.beginPath();cx.arc(c.x-r*.3,c.y-r*.35,r*.28,0,7);cx.fillStyle='rgba(255,255,255,.28)';cx.fill();
+  if(r>22){ // olhos
+    const e=r*.2,ox=r*.28,oy=-r*.05;let tx=(p.tx||c.x)-c.x,ty=(p.ty||c.y)-c.y;const d=Math.hypot(tx,ty)||1;tx=tx/d*e*.35;ty=ty/d*e*.35;
+    for(const s of[-1,1]){cx.beginPath();cx.arc(c.x+s*ox,c.y+oy,e,0,7);cx.fillStyle='#fff';cx.fill();cx.beginPath();cx.arc(c.x+s*ox+tx,c.y+oy+ty,e*.55,0,7);cx.fillStyle='#123';cx.fill()}
+    cx.beginPath();cx.arc(c.x,c.y+r*.28,r*.16,.1*Math.PI,.9*Math.PI);cx.lineWidth=Math.max(2,r*.05);cx.strokeStyle='#123';cx.stroke();
+  }
+  if(lbl&&r>26){cx.font=`800 ${Math.max(12,r*.28)}px system-ui`;cx.textAlign='center';cx.lineWidth=Math.max(2,r*.06);cx.strokeStyle='#0008';cx.fillStyle='#fff';
+    const y=c.y-r-6;cx.strokeText(p.nome,c.x,y);cx.fillText(p.nome,c.x,y)}
+}
+function desenhar(){
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#0d2b4e';cx.fillRect(0,0,W,H);
+  let alvo=cam.z;
+  if(vivo){const c=centro(me);cam.x+=(c.x-cam.x)*.15;cam.y+=(c.y-cam.y)*.15;alvo=Math.min(1.1,Math.max(.22,(Math.min(W,H)/ (R(c.m)*9+250))))*(1)}
+  else{cam.x+=(M/2-cam.x)*.01;cam.y+=(M/2-cam.y)*.01;alvo=Math.min(W,H)/1500}
+  cam.z+=(alvo-cam.z)*.06;
+  cx.translate(W/2,H/2);cx.scale(cam.z,cam.z);cx.translate(-cam.x,-cam.y);
+  const vx0=cam.x-W/2/cam.z,vx1=cam.x+W/2/cam.z,vy0=cam.y-H/2/cam.z,vy1=cam.y+H/2/cam.z;
+  // chão
+  cx.fillStyle='#14396a';cx.fillRect(0,0,M,M);
+  cx.strokeStyle='rgba(255,255,255,.06)';cx.lineWidth=2;cx.beginPath();
+  for(let x=Math.max(0,Math.floor(vx0/100)*100);x<=Math.min(M,vx1);x+=100){cx.moveTo(x,Math.max(0,vy0));cx.lineTo(x,Math.min(M,vy1))}
+  for(let y=Math.max(0,Math.floor(vy0/100)*100);y<=Math.min(M,vy1);y+=100){cx.moveTo(Math.max(0,vx0),y);cx.lineTo(Math.min(M,vx1),y)}
+  cx.stroke();cx.lineWidth=14;cx.strokeStyle='#ff7a7a';cx.strokeRect(0,0,M,M);
+  for(const q of pellets){if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;cx.beginPath();cx.arc(q.x,q.y,8,0,7);cx.fillStyle=q.c;cx.fill()}
+  for(const q of sol){cx.beginPath();cx.arc(q.x,q.y,R(q.m),0,7);cx.fillStyle=q.c;cx.fill()}
+  const lista=[];for(const b of bots)for(const c of b.cells)lista.push([c,b]);if(vivo)for(const c of me.cells)lista.push([c,me]);
+  lista.sort((a,b)=>a[0].m-b[0].m);
+  for(const [c,p] of lista){if(c.x+R(c.m)<vx0||c.x-R(c.m)>vx1||c.y+R(c.m)<vy0||c.y-R(c.m)>vy1)continue;desenharCel(c,p,true)}
+  // HUD
+  if(vivo){const m=Math.round(mass(me));$('sz').textContent=m;$('best').textContent='Recorde: '+Math.max(melhor,Math.round(maxMassa))}
+  if(((tempo*2)|0)!==desenhar.u){desenhar.u=(tempo*2)|0;const l=[];for(const b of bots)l.push({n:b.nome,m:mass(b)});if(vivo)l.push({n:me.nome,m:mass(me),me:1});
+    l.sort((a,b)=>b.m-a.m);let h='<b>🏆 Maiores</b>';l.slice(0,6).forEach((e,i)=>h+=`<div class="${e.me?'me':''}"><span>${i+1}. ${e.n}</span><span>${Math.round(e.m)}</span></div>`);
+    const pos=l.findIndex(e=>e.me);if(pos>5)h+=`<div class="me"><span>${pos+1}. ${me.nome}</span><span>${Math.round(mass(me))}</span></div>`;$('rank').innerHTML=h}
+}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(bots)passo(dt);if(bots)desenhar();requestAnimationFrame(loop)}
+function ptr(e){const p=e.touches?e.touches[0]:e;mouse.x=p.clientX;mouse.y=p.clientY}
+addEventListener('mousemove',ptr);addEventListener('touchstart',e=>{if(e.target.closest('.bt,.card'))return;ptr(e)},{passive:true});addEventListener('touchmove',e=>{if(!e.target.closest('.bt'))ptr(e)},{passive:true});
+addEventListener('keydown',e=>{if(!vivo)return;if(e.code==='Space'){e.preventDefault();dividir(me)}if(e.code==='KeyW')soltar(me)});
+$('bSplit').addEventListener('touchstart',e=>{e.preventDefault();if(vivo)dividir(me)},{passive:false});$('bSplit').onclick=()=>vivo&&dividir(me);
+$('bEj').addEventListener('touchstart',e=>{e.preventDefault();if(vivo)soltar(me)},{passive:false});$('bEj').onclick=()=>vivo&&soltar(me);
+function jogar(){$('menu').classList.add('off');$('fim').classList.add('off');mouse.x=W/2;mouse.y=H/2;nova();aviso('Coma as bolinhas e engula as menores!')}
+$('bJogar').onclick=jogar;$('bDeNovo').onclick=jogar;
+nova();vivo=false;cam.z=Math.min(W,H)/1500;requestAnimationFrame(loop);
+try{parent.postMessage('game-ready','*')}catch(e){}
+</script></body></html>
