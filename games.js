@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221a",
+    "v": "20261221b",
     "ranking": true,
     "featured": true
   },
@@ -32,7 +32,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221a"
+    "v": "20261221b"
   },
   {
     "slug": "ferro-e-forca",
@@ -59,5 +59,75 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": false
+  },
+  {
+    "slug": "tuck-pop",
+    "title": "Tuck Pop",
+    "tag": "Quebra-cabeça",
+    "desc": "Encaixe os blocos, complete linhas e veja tudo estourar! Modos clássico, relax, aventura e puzzle do dia. (em inglês)",
+    "emoji": "🧩",
+    "colors": [
+      "#ff6b6b",
+      "#ffd166"
+    ],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221b"
+  },
+  {
+    "slug": "shooberry",
+    "title": "Shooberry",
+    "tag": "Estratégia",
+    "desc": "Cultive plantinhas amigas e espante os bichinhos do piquenique. Ninguém se machuca! (em inglês)",
+    "emoji": "🍓",
+    "colors": [
+      "#ff8fab",
+      "#7a1f3d"
+    ],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221b"
+  },
+  {
+    "slug": "counter-call",
+    "title": "Counter Call",
+    "tag": "Simulação",
+    "desc": "Cuide de uma lanchonete 3D: faça os pedidos, monte a bandeja e sirva antes que a paciência acabe. (em inglês)",
+    "emoji": "🍔",
+    "colors": [
+      "#ffb347",
+      "#c44536"
+    ],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221b"
+  },
+  {
+    "slug": "space-sky",
+    "title": "Space Sky",
+    "tag": "Aventura",
+    "desc": "Monte seu foguete e voe pelo sistema solar em 3D, visite planetas, conheça alienígenas e aprenda sobre o espaço. (em inglês)",
+    "emoji": "🚀",
+    "colors": [
+      "#5b6cff",
+      "#0b1030"
+    ],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221b"
+  },
+  {
+    "slug": "light-crossing",
+    "title": "Light Crossing",
+    "tag": "Aventura",
+    "desc": "Construa uma vida aconchegante na Ilha Driftlight: faça amigos, pesque, decore sua casa e acenda o farol. (em inglês)",
+    "emoji": "🏝️",
+    "colors": [
+      "#6ad1c4",
+      "#1f5f6b"
+    ],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221b"
   }
 ];
