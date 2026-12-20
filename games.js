@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221c",
+    "v": "20261221d",
     "ranking": true,
     "featured": true
   },
@@ -32,7 +32,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221c"
+    "v": "20261221d"
   },
   {
     "slug": "ferro-e-forca",
@@ -72,13 +72,13 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221c"
+    "v": "20261221d"
   },
   {
     "slug": "shooberry",
     "title": "Shooberry",
     "tag": "Estratégia",
-    "desc": "Cultive plantinhas amigas e espante os bichinhos do piquenique. Ninguém se machuca! (em inglês)",
+    "desc": "Cultive plantinhas amigas e espante os bichinhos do piquenique. Ninguém se machuca!",
     "emoji": "🍓",
     "colors": [
       "#ff8fab",
@@ -86,7 +86,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221c"
+    "v": "20261221d"
   },
   {
     "slug": "counter-call",
@@ -100,7 +100,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221c"
+    "v": "20261221d"
   },
   {
     "slug": "space-sky",
@@ -114,7 +114,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221c"
+    "v": "20261221d"
   },
   {
     "slug": "light-crossing",
@@ -128,6 +128,6 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221c"
+    "v": "20261221d"
   }
 ];
