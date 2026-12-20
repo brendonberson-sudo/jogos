@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221b",
+    "v": "20261221c",
     "ranking": true,
     "featured": true
   },
@@ -32,7 +32,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221b"
+    "v": "20261221c"
   },
   {
     "slug": "ferro-e-forca",
@@ -64,7 +64,7 @@ window.GAMES = [
     "slug": "tuck-pop",
     "title": "Tuck Pop",
     "tag": "Quebra-cabeça",
-    "desc": "Encaixe os blocos, complete linhas e veja tudo estourar! Modos clássico, relax, aventura e puzzle do dia. (em inglês)",
+    "desc": "Encaixe os blocos, complete linhas e veja tudo estourar! Modos clássico, relax, aventura e puzzle do dia.",
     "emoji": "🧩",
     "colors": [
       "#ff6b6b",
@@ -72,7 +72,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221b"
+    "v": "20261221c"
   },
   {
     "slug": "shooberry",
@@ -86,13 +86,13 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221b"
+    "v": "20261221c"
   },
   {
     "slug": "counter-call",
     "title": "Counter Call",
     "tag": "Simulação",
-    "desc": "Cuide de uma lanchonete 3D: faça os pedidos, monte a bandeja e sirva antes que a paciência acabe. (em inglês)",
+    "desc": "Cuide de uma lanchonete 3D: faça os pedidos, monte a bandeja e sirva antes que a paciência acabe.",
     "emoji": "🍔",
     "colors": [
       "#ffb347",
@@ -100,7 +100,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221b"
+    "v": "20261221c"
   },
   {
     "slug": "space-sky",
@@ -114,7 +114,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221b"
+    "v": "20261221c"
   },
   {
     "slug": "light-crossing",
@@ -128,6 +128,6 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221b"
+    "v": "20261221c"
   }
 ];
