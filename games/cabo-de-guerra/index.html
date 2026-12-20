@@ -1,0 +1,65 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Cabo de Guerra</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;font-family:ui-rounded,"Segoe UI",system-ui,Arial,sans-serif;color:#fff;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}.tela.ver{display:flex}
+h1{margin:0;font-size:clamp(32px,9vw,48px);font-weight:900;text-shadow:0 4px 0 #0005}h1 small{display:block;font-size:15px;font-weight:700;opacity:.85;margin-top:4px;text-shadow:none}
+.btn{background:#ffd23f;color:#3a2a00;font-weight:900;font-size:20px;padding:13px 30px;border-radius:18px;box-shadow:0 5px 0 #b88f00}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b88f00}
+.btn.alt{background:#ffffff2e;color:#fff;box-shadow:0 5px 0 #0004}.btn.sm{font-size:15px;padding:9px 18px}
+.regra{background:#ffffff1c;border-radius:18px;padding:12px 16px;font-size:14px;line-height:1.45;max-width:440px}
+.big{font-size:70px;animation:flut 2.6s ease-in-out infinite}@keyframes flut{50%{transform:translateY(-10px) rotate(4deg)}}
+
+body{background:linear-gradient(#7fd0ff,#bff0ff 55%,#6fcf6a 55%,#3da04a)}
+.arena{position:relative;width:min(640px,100vw);height:230px}
+.corda{position:absolute;left:0;right:0;top:108px;height:12px;background:repeating-linear-gradient(90deg,#c08a3e 0 12px,#a06f2a 12px 24px);border-radius:6px;box-shadow:0 3px 0 #0003}
+.fita{position:absolute;top:96px;width:16px;height:36px;background:#ff3b5c;border-radius:4px;left:50%;margin-left:-8px;transition:left .06s linear}
+.lado{position:absolute;top:0;bottom:0;width:4px;background:#fff8}
+.lado.a{left:12%}.lado.b{right:12%}
+.eq{position:absolute;top:50px;font-size:64px;transition:left .06s linear;margin-left:-32px}
+.chao{position:absolute;left:50%;top:84px;width:4px;height:64px;background:#fff;margin-left:-2px;opacity:.7;border-radius:2px}
+.zonas{display:flex;width:min(640px,100vw);gap:10px;padding:0 10px;height:min(30vh,210px)}
+.zona{flex:1;border-radius:24px;font-size:clamp(20px,6vw,34px);font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 #0004;text-shadow:0 3px 0 #0004}
+.zona:active{transform:translateY(4px);box-shadow:0 2px 0 #0004}.zona small{font-size:13px;opacity:.9}
+.za{background:#ff4d6a}.zb{background:#3c82ff}
+.chips{display:flex;gap:6px;justify-content:center}.chip{padding:7px 14px;border-radius:999px;background:#ffffff40;font-weight:800;font-size:14px}.chip.on{background:#fff;color:#2a1a4a}
+.menu{display:flex;flex-direction:column;gap:10px;width:min(360px,100%)}.menu .btn{width:100%}
+.res{background:#ffffff40;border-radius:20px;padding:16px 22px;font-size:18px;line-height:1.5}
+.cont{font-size:90px;font-weight:900;text-shadow:0 6px 0 #0005;position:absolute;inset:0;display:none;place-items:center;pointer-events:none;z-index:3}
+h1{color:#fff}
+</style></head><body>
+<section class="tela ver" id="menu"><div class="big">🪢</div><h1>Cabo de Guerra<small>toque rápido e puxe a corda!</small></h1>
+<div class="regra" style="background:#0003">Toque o mais rápido que conseguir no seu lado para puxar a fita até a linha do seu time. Quem puxar primeiro vence!</div>
+<div class="menu"><div class="chips" id="nivel"><button class="chip" data-n="0">Fácil</button><button class="chip on" data-n="1">Médio</button><button class="chip" data-n="2">Difícil</button></div>
+<button class="btn" id="bPc">🤖 Contra o computador</button><button class="btn alt" id="b2">👫 Dois jogadores no mesmo aparelho</button></div></section>
+<section class="tela" id="jogo" style="justify-content:space-between;padding:10px 0 12px">
+<div style="font-weight:900;font-size:22px" id="tt">Prepare-se!</div>
+<div class="arena" id="ar"><div class="lado a"></div><div class="lado b"></div><div class="chao"></div><div class="corda"></div><div class="fita" id="ft"></div><div class="eq" id="e1">🧒</div><div class="eq" id="e2">👧</div></div>
+<div class="zonas"><button class="zona za" id="za">👆 TOQUE!<small id="na">Você</small></button><button class="zona zb" id="zb">👆 TOQUE!<small id="nb">Computador</small></button></div>
+<div class="cont" id="ct"></div></section>
+<section class="tela" id="fim"><div class="big" id="fE">🏆</div><h1 id="fT"></h1><div class="res" id="fR"></div><button class="btn" id="bN">Revanche</button><button class="btn alt" id="bM">Menu</button></section>
+<script>
+const $=id=>document.getElementById(id);
+function tela(id){document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('ver',s.id===id))}
+let ac=null;function beep(f,d,tp){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=tp||'sine';o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+let modo='pc',nivel=1,pos=0,vivo=false,pl=[0,0],tm=null,placar=[0,0],bt=0;
+$('nivel').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;nivel=+b.dataset.n;document.querySelectorAll('#nivel .chip').forEach(c=>c.classList.toggle('on',c===b))};
+function desenhar(){const w=$('ar').clientWidth;const x=w/2+pos*(w*.38);$('ft').style.left=x+'px';
+  $('e1').style.left=(x-70)+'px';$('e2').style.left=(x+70)+'px';$('e1').style.transform='scaleX(1)';$('e2').style.transform='scaleX(-1)'}
+function iniciar(m){modo=m;placar=[0,0];$('na').textContent=m==='pc'?'Você':'Jogador 1';$('nb').textContent=m==='pc'?'Computador':'Jogador 2';
+  $('zb').style.pointerEvents=m==='pc'?'none':'auto';$('zb').style.opacity=m==='pc'?.55:1;tela('jogo');rodar()}
+function rodar(){pos=0;vivo=false;pl=[0,0];desenhar();$('tt').textContent='Prepare-se!';const c=$('ct');c.style.display='grid';
+  let n=3;c.textContent=n;beep(440,.15);const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;beep(440,.15)}else{clearInterval(iv);c.textContent='JÁ!';beep(880,.3);vivo=true;$('tt').textContent='Puxe!';setTimeout(()=>c.style.display='none',500);bt=performance.now();if(modo==='pc')botar()}},800)}
+function puxar(l){if(!vivo)return;pos+=(l===0?-1:1)*.022;beep(l===0?500:420,.04);desenhar();checar()}
+function botar(){if(!vivo)return;const per=[330,230,160][nivel]*(.8+Math.random()*.4);tm=setTimeout(()=>{if(!vivo)return;pos+=.022;desenhar();checar();botar()},per)}
+function checar(){if(pos<=-1)acabar(0);else if(pos>=1)acabar(1)}
+function acabar(v){vivo=false;clearTimeout(tm);placar[v]++;const nm=v===0?(modo==='pc'?'Você':'Jogador 1'):(modo==='pc'?'O computador':'Jogador 2');
+  $('fE').textContent=modo==='pc'&&v===1?'🤖':'🏆';$('fT').textContent=(modo==='pc'&&v===0?'Você venceu!':nm+' venceu!');
+  $('fR').innerHTML=`Placar: <b>${placar[0]}</b> × <b>${placar[1]}</b><br>Tempo: ${((performance.now()-bt)/1000).toFixed(1)} s`;beep(v===0?700:300,.4);setTimeout(()=>tela('fim'),700)}
+function toque(l){return e=>{e.preventDefault();puxar(l)}}
+$('za').addEventListener('pointerdown',toque(0));$('zb').addEventListener('pointerdown',toque(1));
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyA'||e.code==='KeyS')puxar(0);if(e.code==='KeyL'||e.code==='KeyK'||e.code==='Space'&&modo==='pc')puxar(modo==='pc'?0:1);if(modo==='pc'&&e.code==='Space')e.preventDefault()});
+$('bPc').onclick=()=>iniciar('pc');$('b2').onclick=()=>iniciar('2');$('bN').onclick=()=>{tela('jogo');rodar()};$('bM').onclick=()=>tela('menu');
+addEventListener('resize',desenhar);
+if(window.parent!==window)try{parent.postMessage('game-ready','*')}catch(e){}
+</script></body></html>

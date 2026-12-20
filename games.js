@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221m",
+    "v": "20261221n",
     "ranking": true,
     "featured": true
   },
@@ -34,7 +34,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221m"
+    "v": "20261221n"
   },
   {
     "slug": "bolhao",
@@ -48,7 +48,60 @@ window.GAMES = [
     "colors": ["#3fa9ff", "#12365e"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221m"
+    "v": "20261221n"
+  },
+  {
+    "slug": "quiz-relampago",
+    "ranking": true,
+    "unit": "pts",
+    "cover": "covers/quiz-relampago.jpg",
+    "title": "Quiz Relâmpago",
+    "tag": "Quiz",
+    "desc": "60 segundos para acertar o máximo de perguntas! Quanto mais rápido, mais pontos, e os combos valem muito.",
+    "emoji": "⚡",
+    "colors": ["#ffb020", "#7a1fa8"],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221n"
+  },
+  {
+    "slug": "corrida-de-reflexos",
+    "ranking": true,
+    "unit": "pts",
+    "cover": "covers/corrida-de-reflexos.jpg",
+    "title": "Corrida de Reflexos",
+    "tag": "Ação",
+    "desc": "Toque quando a tela ficar verde e seja mais rápido que o robô Raio! São 5 rodadas.",
+    "emoji": "🚦",
+    "colors": ["#1f9d4a", "#0e2a47"],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221n"
+  },
+  {
+    "slug": "cabo-de-guerra",
+    "cover": "covers/cabo-de-guerra.jpg",
+    "title": "Cabo de Guerra",
+    "tag": "Ação",
+    "desc": "Toque o mais rápido que puder e puxe a corda! Jogue contra o computador ou com um amigo no mesmo aparelho.",
+    "emoji": "🪢",
+    "colors": ["#3c82ff", "#2a8f3a"],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221n"
+  },
+  {
+    "slug": "ligue-4",
+    "wins": true,
+    "cover": "covers/ligue-4.jpg",
+    "title": "Ligue 4",
+    "tag": "Estratégia",
+    "desc": "Ligue 4 peças em linha antes do adversário! Jogue contra o computador, com um amigo ou online.",
+    "emoji": "🔴",
+    "colors": ["#2e63d6", "#1a2260"],
+    "aspect": "auto",
+    "ready": true,
+    "v": "20261221n"
   },
   {
     "slug": "jogo-da-velha",
@@ -61,7 +114,7 @@ window.GAMES = [
     "colors": ["#7a4fe0", "#2a1a6b"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221m"
+    "v": "20261221n"
   },
   {
     "slug": "damas-magicas",
@@ -74,7 +127,7 @@ window.GAMES = [
     "colors": ["#3fa0ff", "#ff8f2e"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221m"
+    "v": "20261221n"
   },
   {
     "slug": "ferro-e-forca",
@@ -93,14 +146,18 @@ window.GAMES = [
     "slug": "escolinha-da-matematica",
     "title": "Escolinha da Matemática",
     "tag": "Educativo",
-    "desc": "Jogo de matemática com visual de sala de aula, 8 turmas dos 5 anos ao ensino superior, provas e boletim.",
+    "desc": "Jogo de matemática com visual de sala de aula: 8 turmas, dos 5 anos à faculdade, com provas e boletim. Tire 6 para passar de ano!",
     "emoji": "🧮",
     "colors": [
       "#27ae60",
       "#0e4d3a"
     ],
     "aspect": "auto",
-    "ready": false
+    "ready": true,
+    "ranking": true,
+    "unit": "pts",
+    "cover": "covers/escolinha-da-matematica.jpg",
+    "v": "20261221n"
   },
   {
     "slug": "tuck-pop",
@@ -115,7 +172,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221m"
+    "v": "20261221n"
   },
   {
     "slug": "shooberry",
@@ -130,7 +187,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221m"
+    "v": "20261221n"
   },
   {
     "slug": "counter-call",
@@ -145,7 +202,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221m"
+    "v": "20261221n"
   },
   {
     "slug": "space-sky",
@@ -160,7 +217,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221m"
+    "v": "20261221n"
   },
   {
     "slug": "light-crossing",
@@ -175,6 +232,6 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221m"
+    "v": "20261221n"
   }
 ];

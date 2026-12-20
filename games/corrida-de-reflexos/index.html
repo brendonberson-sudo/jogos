@@ -1,0 +1,68 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Corrida de Reflexos</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;font-family:ui-rounded,"Segoe UI",system-ui,Arial,sans-serif;color:#fff;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}.tela.ver{display:flex}
+h1{margin:0;font-size:clamp(32px,9vw,48px);font-weight:900;text-shadow:0 4px 0 #0005}h1 small{display:block;font-size:15px;font-weight:700;opacity:.85;margin-top:4px;text-shadow:none}
+.btn{background:#ffd23f;color:#3a2a00;font-weight:900;font-size:20px;padding:13px 30px;border-radius:18px;box-shadow:0 5px 0 #b88f00}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b88f00}
+.btn.alt{background:#ffffff2e;color:#fff;box-shadow:0 5px 0 #0004}.btn.sm{font-size:15px;padding:9px 18px}
+.regra{background:#ffffff1c;border-radius:18px;padding:12px 16px;font-size:14px;line-height:1.45;max-width:440px}
+.big{font-size:70px;animation:flut 2.6s ease-in-out infinite}@keyframes flut{50%{transform:translateY(-10px) rotate(4deg)}}
+
+body{background:#0e2a47;transition:background .15s}
+body.esp{background:#7a1f2b}body.ja{background:#1f9d4a}body.cedo{background:#a8641a}
+.painel{width:min(520px,100%);display:flex;flex-direction:column;gap:12px;align-items:center}
+.pistas{width:100%;display:flex;flex-direction:column;gap:8px}
+.pista{background:#0003;border-radius:16px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;font-weight:900}
+.pista .v{font-size:32px}.pista .t{font-size:20px;opacity:.95;min-width:90px;text-align:right}
+.alvo{width:min(86vw,380px);height:min(86vw,380px,40vh);border-radius:50%;background:#ffffff26;border:6px solid #fff6;display:grid;place-items:center;font-size:clamp(26px,8vw,40px);font-weight:900;text-shadow:0 3px 0 #0005;transition:transform .08s}
+.alvo:active{transform:scale(.96)}
+body.ja .alvo{background:#fff;color:#12632c;text-shadow:none;border-color:#fff}
+.rodada{font-weight:900;opacity:.9}
+.res{background:#ffffff1c;border-radius:20px;padding:16px 22px;font-size:17px;line-height:1.6}
+</style></head><body>
+<section class="tela ver" id="menu"><div class="big">⚡</div><h1>Corrida de Reflexos<small>seja mais rápido que o Raio!</small></h1>
+<div class="regra">A tela fica <b style="color:#ff9aa8">vermelha</b>. Quando ficar <b style="color:#8dff9a">verde</b>, toque o mais rápido que puder! Se tocar antes, perde a rodada. São 5 rodadas contra o robô <b>Raio ⚡🤖</b>.</div>
+<div class="regra" id="rec">Seu recorde: 0</div><button class="btn" id="bJ">▶ Jogar</button></section>
+<section class="tela" id="jogo"><div class="painel">
+<div class="rodada" id="rd">Rodada 1 de 5</div>
+<button class="alvo" id="al">Prepare-se…</button>
+<div class="pistas"><div class="pista"><span class="v">😀 Você</span><span class="t" id="tv">—</span></div><div class="pista"><span class="v">🤖 Raio</span><span class="t" id="tr">—</span></div></div>
+<div class="rodada" id="pt">Pontos: 0</div></div></section>
+<section class="tela" id="fim"><div class="big" id="fE">🏆</div><h1 id="fT"></h1><div class="res" id="fR"></div><button class="btn" id="bN">Jogar de novo</button></section>
+<script>
+const $=id=>document.getElementById(id);
+function tela(id){document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('ver',s.id===id))}
+let ac=null;function beep(f,d,tp){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=tp||'sine';o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+let rec=+(localStorage.getItem('cr.rec')||0);$('rec').textContent='Seu recorde: '+rec;
+let r=0,pts=0,vit=0,est='x',tIni=0,tmo=null,rodTmo=null,raioT=0,fim=false,tempos=[];
+const N=5;
+function rodada(){
+  r++;if(r>N)return acabar();
+  $('rd').textContent=`Rodada ${r} de ${N}`;$('tv').textContent='—';$('tr').textContent='—';
+  est='esp';document.body.className='esp';$('al').textContent='Espere o verde…';
+  raioT=Math.round(230+Math.random()*130+r*5);
+  tmo=setTimeout(()=>{est='ja';document.body.className='ja';$('al').textContent='AGORA!';beep(880,.12);tIni=performance.now();
+    rodTmo=setTimeout(()=>{if(est==='ja')resolver(null)},1800)},1400+Math.random()*2800)}
+function resolver(ms){ // ms=null: não tocou
+  if(est==='fim')return;clearTimeout(tmo);clearTimeout(rodTmo);
+  let msg='';
+  if(ms==='cedo'){est='fim';document.body.className='cedo';$('al').textContent='Cedo demais! 😅';$('tv').textContent='0 pts';beep(150,.3,'sawtooth');$('tr').textContent=raioT+' ms'}
+  else if(ms==null){est='fim';$('al').textContent='Muito devagar!';$('tv').textContent='—';$('tr').textContent=raioT+' ms'}
+  else{est='fim';const g=Math.max(0,Math.round(1000-(ms-120)*1.6));pts+=g;tempos.push(ms);const ganhou=ms<raioT;if(ganhou)vit++;
+    $('al').textContent=ms+' ms';$('tv').textContent=ms+' ms'+(ganhou?' ✅':'');$('tr').textContent=raioT+' ms'+(ganhou?'':' ✅');beep(ganhou?660:300,.18)}
+  $('pt').textContent='Pontos: '+pts;
+  setTimeout(()=>{document.body.className='';rodada()},1700)}
+$('al').addEventListener('pointerdown',e=>{e.preventDefault();
+  if(est==='esp')resolver('cedo');else if(est==='ja')resolver(Math.round(performance.now()-tIni))});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(est==='esp')resolver('cedo');else if(est==='ja')resolver(Math.round(performance.now()-tIni))}});
+function comecar(){r=0;pts=0;vit=0;tempos=[];est='x';tela('jogo');$('pt').textContent='Pontos: 0';document.body.className='';setTimeout(rodada,500)}
+function acabar(){est='x';document.body.className='';const novo=pts>rec;if(novo){rec=pts;localStorage.setItem('cr.rec',rec)}
+  const mel=tempos.length?Math.min(...tempos):0;
+  $('fE').textContent=vit>=3?'🏆':'🤖';$('fT').textContent=vit>=3?'Você venceu o Raio!':'O Raio venceu desta vez!';
+  $('fR').innerHTML=`Pontos: <b>${pts}</b>${novo?' 🎉 recorde!':''}<br>Rodadas vencidas: <b>${vit}</b> de ${N}<br>Seu melhor tempo: <b>${mel?mel+' ms':'—'}</b><br>Recorde: ${rec}`;
+  tela('fim');try{parent.postMessage({type:'score',game:'corrida-de-reflexos',score:pts},'*')}catch(e){}}
+$('bJ').onclick=comecar;$('bN').onclick=comecar;
+if(window.parent!==window)try{parent.postMessage('game-ready','*')}catch(e){}
+</script></body></html>

@@ -1,0 +1,110 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Escolinha da Matemática</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;font-family:ui-rounded,"Segoe UI",system-ui,Arial,sans-serif;color:#fff;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}.tela.ver{display:flex}
+h1{margin:0;font-size:clamp(32px,9vw,48px);font-weight:900;text-shadow:0 4px 0 #0005}h1 small{display:block;font-size:15px;font-weight:700;opacity:.85;margin-top:4px;text-shadow:none}
+.btn{background:#ffd23f;color:#3a2a00;font-weight:900;font-size:20px;padding:13px 30px;border-radius:18px;box-shadow:0 5px 0 #b88f00}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b88f00}
+.btn.alt{background:#ffffff2e;color:#fff;box-shadow:0 5px 0 #0004}.btn.sm{font-size:15px;padding:9px 18px}
+.regra{background:#ffffff1c;border-radius:18px;padding:12px 16px;font-size:14px;line-height:1.45;max-width:440px}
+.big{font-size:70px;animation:flut 2.6s ease-in-out infinite}@keyframes flut{50%{transform:translateY(-10px) rotate(4deg)}}
+
+body{background:#6b4a2b;background-image:repeating-linear-gradient(90deg,#00000012 0 2px,transparent 2px 90px)}
+.quadro{background:#1f4d3a;border:10px solid #a9743a;border-radius:14px;box-shadow:inset 0 0 40px #0006,0 8px 0 #0005;color:#f4f8ee;width:min(560px,100%);padding:16px;font-family:"Segoe Print","Comic Sans MS",ui-rounded,system-ui,sans-serif}
+.turmas{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;margin-top:10px}
+.tm{background:#ffffff14;border:2px dashed #ffffff55;border-radius:14px;padding:10px;text-align:left;color:#f4f8ee;display:flex;gap:10px;align-items:center}
+.tm:not(:disabled):hover{background:#ffffff26}.tm:disabled{opacity:.45}.tm .e{font-size:34px}.tm b{display:block;font-size:15px}.tm small{display:block;font-size:12px;opacity:.85}
+.nota{margin-left:auto;font-weight:900;font-size:20px;color:#ffe27a}
+.prof{font-size:50px}.balao{background:#fff;color:#1f3a2c;border-radius:16px;padding:8px 14px;font-weight:800;font-size:15px;min-height:22px}
+.pergunta{font-size:clamp(26px,8vw,44px);font-weight:900;margin:14px 0 8px;min-height:110px;display:flex;align-items:center;justify-content:center;line-height:1.2;flex-wrap:wrap;gap:4px}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px}.op{background:#f4f8ee;color:#1f3a2c;font-weight:900;font-size:clamp(20px,6vw,28px);padding:14px 6px;border-radius:14px;box-shadow:0 4px 0 #0005;min-height:62px}
+.op:active{transform:translateY(3px)}.op.ok{background:#5fd068}.op.no{background:#ff6b7d;color:#fff}.op.off{opacity:.5}
+.prog{display:flex;gap:5px;justify-content:center;margin:6px 0}.prog i{width:14px;height:14px;border-radius:50%;background:#ffffff33}.prog i.c{background:#5fd068}.prog i.e{background:#ff6b7d}.prog i.a{background:#ffe27a}
+.topbar{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:6px}
+.boletim{font-size:17px;line-height:1.7;text-align:center}.boletim .g{font-size:64px;font-weight:900;color:#ffe27a}
+h2{margin:0}
+</style></head><body>
+<section class="tela ver" id="menu" style="justify-content:flex-start;padding-top:14px;overflow:auto">
+<div class="quadro"><div style="display:flex;align-items:center;gap:12px"><div class="prof">👩‍🏫</div><div><h1 style="font-size:28px;text-align:left">Escolinha da Matemática</h1><div style="font-size:13px;opacity:.9">Passe de ano tirando 6 ou mais na prova!</div></div></div>
+<div class="turmas" id="turmas"></div>
+<div style="margin-top:12px;display:flex;justify-content:space-between;font-weight:900"><span>Pontos do boletim: <span id="tp" style="color:#ffe27a">0</span></span><span id="mt"></span></div></div></section>
+<section class="tela" id="prova"><div class="quadro"><div class="topbar"><button class="btn alt sm" id="bSai">✕ Sair</button><span id="pt">Prova</span><span id="ac">0/10</span></div>
+<div class="prog" id="prog"></div><div class="balao" id="bl">Boa sorte!</div><div class="pergunta" id="pg"></div><div class="ops" id="ops"></div></div></section>
+<section class="tela" id="fim"><div class="quadro boletim"><div style="font-size:50px" id="fE">📝</div><h2 id="fT">Boletim</h2><div class="g" id="fG">0</div><div id="fR"></div><div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="btn" id="bN">Fazer outra prova</button><button class="btn alt" id="bV">Voltar à escola</button></div></div></section>
+<script>
+const $=id=>document.getElementById(id);
+function tela(id){document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('ver',s.id===id))}
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const emb=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const FR=['🍎','🍌','⭐','🐟','🚗','🎈','🍪','🐶'];
+function numOpts(a,passos){const s=new Set([a]);const c=emb([1,2,3,10,-1,-2,-10,5,-5,4]);for(const d of c){const v=a+d*(passos||1);if(v>=0&&v!==a)s.add(v);if(s.size>=4)break}let k=1;while(s.size<4){s.add(a+k++)}return[...s].map(String)}
+const T=[
+ {n:'Pré · 5 anos',e:'🧸',d:'Contar e somar até 10',g(){const k=R(0,2);
+   if(k===0){const n=R(1,9),f=pick(FR);return{q:`Quantos? ${f.repeat(n)}`,a:String(n),o:numOpts(n)}}
+   if(k===1){const n=R(1,8);return{q:`Qual número vem depois do ${n}?`,a:String(n+1),o:numOpts(n+1)}}
+   const a=R(1,5),b=R(1,5);return{q:`${a} + ${b} = ?`,a:String(a+b),o:numOpts(a+b)}}},
+ {n:'1º ano',e:'✏️',d:'Contas até 20',g(){const k=R(0,2);
+   if(k===0){const a=R(2,12),b=R(1,20-a);return{q:`${a} + ${b} = ?`,a:String(a+b),o:numOpts(a+b)}}
+   if(k===1){const a=R(5,20),b=R(1,a);return{q:`${a} − ${b} = ?`,a:String(a-b),o:numOpts(a-b)}}
+   const a=R(2,9);return{q:`${a} + ? = ${a+R(2,5)}`.replace(/\? = (\d+)/,(m,x)=>`? = ${x}`),a:'',o:[]}}},
+ {n:'2º ano',e:'📒',d:'Contas até 100',g(){const k=R(0,3);
+   if(k===0){const a=R(11,70),b=R(11,99-a);return{q:`${a} + ${b} = ?`,a:String(a+b),o:numOpts(a+b,1)}}
+   if(k===1){const a=R(30,99),b=R(11,a-1);return{q:`${a} − ${b} = ?`,a:String(a-b),o:numOpts(a-b,1)}}
+   if(k===2){const a=R(3,40);return{q:`O dobro de ${a} é…`,a:String(a*2),o:numOpts(a*2,2)}}
+   const a=R(3,45)*2;return{q:`A metade de ${a} é…`,a:String(a/2),o:numOpts(a/2,1)}}},
+ {n:'3º ano',e:'🔢',d:'Tabuada do 2 ao 5 e do 10',g(){const a=pick([2,3,4,5,10]),b=R(1,10);return{q:`${a} × ${b} = ?`,a:String(a*b),o:numOpts(a*b,a)}}},
+ {n:'4º ano',e:'📐',d:'Tabuada completa e divisão',g(){const k=R(0,2);
+   if(k===0){const a=R(2,10),b=R(2,10);return{q:`${a} × ${b} = ?`,a:String(a*b),o:numOpts(a*b,a)}}
+   if(k===1){const a=R(2,10),b=R(2,10);return{q:`${a*b} ÷ ${a} = ?`,a:String(b),o:numOpts(b)}}
+   const a=R(12,49),b=R(2,9);return{q:`${a} × ${b} = ?`,a:String(a*b),o:numOpts(a*b,b)}}},
+ {n:'5º ano',e:'🍕',d:'Frações, decimais e porcentagem',g(){const k=R(0,3);
+   if(k===0){const d=pick([2,3,4,5,8]),a=R(1,d-2<1?1:d-2),b=R(1,d-a>0?d-a:1);const s=a+b;
+     const t=`${a}/${d} + ${b}/${d} = ?`;const ans=`${s}/${d}`;const o=new Set([ans]);o.add(`${s}/${d*2}`);o.add(`${s+1}/${d}`);o.add(`${a*b}/${d}`);let z=2;while(o.size<4)o.add(`${s+z++}/${d}`);return{q:t,a:ans,o:[...o]}}
+   if(k===1){const n=pick([2,3,4,5])*pick([2,4,6]),d=pick([2,4]);const v=n/d;return{q:`1/${d} de ${n} é…`,a:String(v),o:numOpts(v)}}
+   if(k===2){const a=R(11,89)/10,b=R(11,89)/10;const s=(Math.round(a*10)+Math.round(b*10))/10;const f=x=>x.toFixed(1).replace('.',',');const o=new Set([f(s)]);[.1,-.1,1,-1,.2,2].forEach(d=>{if(o.size<4&&s+d>0)o.add(f(s+d))});return{q:`${f(a)} + ${f(b)} = ?`,a:f(s),o:[...o]}}
+   const n=pick([20,40,60,80,100,200]),p=pick([10,25,50]);const v=n*p/100;return{q:`${p}% de ${n} é…`,a:String(v),o:numOpts(v,Math.max(1,Math.round(v/5)))}}},
+ {n:'Ensino médio',e:'📈',d:'Equações, potências e raízes',g(){const k=R(0,3);
+   if(k===0){const x=R(2,12),a=R(2,6),b=R(1,15);return{q:`${a}x + ${b} = ${a*x+b}  →  x = ?`,a:String(x),o:numOpts(x)}}
+   if(k===1){const b=R(2,5),e=R(2,4);const v=Math.pow(b,e);return{q:`${b}^${e} = ?`,a:String(v),o:numOpts(v,b)}}
+   if(k===2){const r=R(3,15);return{q:`√${r*r} = ?`,a:String(r),o:numOpts(r)}}
+   const a=R(2,9),b=R(2,9),c=R(2,9);const v=a+b*c;return{q:`${a} + ${b} × ${c} = ?`,a:String(v),o:numOpts(v,b)}}},
+ {n:'Faculdade',e:'🎓',d:'Derivadas, logaritmos e matrizes',g(){const k=R(0,3);
+   if(k===0){const a=R(2,9),n=R(2,5);const ans=n===2?`${2*a}x`:`${n*a}x${sup(n-1)}`;const q=`Derivada de ${a}x${sup(n)}`;
+     const o=new Set([ans]);[`${a}x${sup(n)}`,`${n*a}x${sup(n)}`,`${a*(n+1)}x`,`${n}x${sup(n-1)}`,`${a}x${sup(n-1)}`].forEach(x=>{if(o.size<4)o.add(x)});return{q,a:ans,o:[...o]}}
+   if(k===1){const b=pick([2,3,5,10]),e=R(2,4);const v=e;return{q:`log${sub(b)}(${Math.pow(b,e)}) = ?`,a:String(v),o:numOpts(v)}}
+   if(k===2){const a=R(1,5),b=R(1,5),c=R(1,5),d=R(1,5);const det=a*d-b*c;return{q:`Determinante da matriz [${a} ${b} ; ${c} ${d}]`,a:String(det),o:numOpts(det)}}
+   const a=R(2,9);return{q:`∫ ${2*a}x dx = ?`,a:`${a}x² + C`,o:[`${a}x² + C`,`${2*a}x² + C`,`${a}x + C`,`${2*a}x + C`]}}}
+];
+function sup(n){return String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')}
+function sub(n){return String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[+c]).join('')}
+/* corrige geração inválida do 1º ano (k===2) */
+const g1=T[1].g;T[1].g=function(){for(let i=0;i<5;i++){const x=g1();if(x.a!=='')return x}const a=R(2,12),b=R(1,20-a);return{q:`${a} + ${b} = ?`,a:String(a+b),o:numOpts(a+b)}};
+let B={};try{B=JSON.parse(localStorage.getItem('em.b')||'{}')}catch(e){}
+const nota=i=>B[i]||0;
+const total=()=>T.reduce((s,_,i)=>s+nota(i)*10,0);
+function menu(){
+  $('turmas').innerHTML=T.map((t,i)=>{const lib=i===0||nota(i-1)>=6;return`<button class="tm" data-i="${i}" ${lib?'':'disabled'}><span class="e">${lib?t.e:'🔒'}</span><span><b>${t.n}</b><small>${t.d}</small></span><span class="nota">${nota(i)?nota(i):''}${nota(i)>=6?' ✅':''}</span></button>`}).join('');
+  $('tp').textContent=total();const ap=T.filter((_,i)=>nota(i)>=6).length;$('mt').textContent=ap===8?'🎉 Formado!':ap+'/8 turmas';
+}
+let cur=0,qs=[],ix=0,acs=0,trava=false,res=[];
+const ELOGIO=['Muito bem! 👏','Isso mesmo!','Acertou! ⭐','Excelente!','Perfeito! 🌟'],DICA=['Quase! Vamos para a próxima.','Não foi dessa vez…','Tudo bem, errar faz parte!','Veja a resposta certa.'];
+function comecar(i){cur=i;qs=[];const vistos=new Set();while(qs.length<10){const q=T[i].g();if(vistos.has(q.q))continue;vistos.add(q.q);qs.push(q)}
+  ix=0;acs=0;res=[];tela('prova');$('pt').textContent=T[i].e+' '+T[i].n;pergunta()}
+function prog(){$('prog').innerHTML=qs.map((_,k)=>`<i class="${res[k]===1?'c':res[k]===0?'e':k===ix?'a':''}"></i>`).join('');$('ac').textContent=acs+'/'+qs.length}
+function pergunta(){const q=qs[ix];$('pg').textContent=q.q;trava=false;$('bl').textContent=ix===0?'Boa sorte!':'Próxima!';
+  $('ops').innerHTML=emb(q.o).map(o=>`<button class="op" data-v="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('');prog()}
+$('ops').onclick=e=>{const b=e.target.closest('.op');if(!b||trava)return;trava=true;const q=qs[ix],ok=b.dataset.v===q.a;
+  document.querySelectorAll('.op').forEach(o=>{if(o.dataset.v===q.a)o.classList.add('ok');else if(o===b)o.classList.add('no');else o.classList.add('off')});
+  res[ix]=ok?1:0;if(ok)acs++;$('bl').textContent=ok?pick(ELOGIO):pick(DICA)+' Resposta: '+q.a;prog();
+  setTimeout(()=>{ix++;if(ix>=qs.length)fim();else pergunta()},ok?650:1700)};
+function fim(){const n=acs;const ant=nota(cur);if(n>ant){B[cur]=n;try{localStorage.setItem('em.b',JSON.stringify(B))}catch(e){}}
+  const passou=n>=6;$('fE').textContent=n===10?'🏆':passou?'🎉':'📝';$('fT').textContent=passou?(cur===7?'Parabéns, formado(a)!':'Passou de ano!'):'Vamos estudar mais?';
+  $('fG').textContent=n+'/10';$('fR').innerHTML=`${T[cur].n}<br>${passou?(cur<7?'Turma seguinte liberada! 🔓':'Você completou toda a escola!'):'Precisa de 6 para passar.'}<br>Pontos do boletim: <b>${total()}</b>`;
+  $('bN').textContent=passou&&cur<7?'Próxima turma ▶':'Fazer outra prova';tela('fim');
+  try{parent.postMessage({type:'score',game:'escolinha-da-matematica',score:total()},'*')}catch(e){}}
+$('turmas').onclick=e=>{const b=e.target.closest('.tm');if(b&&!b.disabled)comecar(+b.dataset.i)};
+$('bN').onclick=()=>{const passou=acs>=6&&cur<7;comecar(passou?cur+1:cur)};
+$('bV').onclick=()=>{menu();tela('menu')};$('bSai').onclick=()=>{menu();tela('menu')};
+menu();if(window.parent!==window)try{parent.postMessage('game-ready','*')}catch(e){}
+</script></body></html>

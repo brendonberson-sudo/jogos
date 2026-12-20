@@ -1,0 +1,142 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Quiz Relâmpago</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;font-family:ui-rounded,"Segoe UI",system-ui,Arial,sans-serif;color:#fff;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}.tela.ver{display:flex}
+h1{margin:0;font-size:clamp(32px,9vw,48px);font-weight:900;text-shadow:0 4px 0 #0005}h1 small{display:block;font-size:15px;font-weight:700;opacity:.85;margin-top:4px;text-shadow:none}
+.btn{background:#ffd23f;color:#3a2a00;font-weight:900;font-size:20px;padding:13px 30px;border-radius:18px;box-shadow:0 5px 0 #b88f00}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b88f00}
+.btn.alt{background:#ffffff2e;color:#fff;box-shadow:0 5px 0 #0004}.btn.sm{font-size:15px;padding:9px 18px}
+.regra{background:#ffffff1c;border-radius:18px;padding:12px 16px;font-size:14px;line-height:1.45;max-width:440px}
+.big{font-size:70px;animation:flut 2.6s ease-in-out infinite}@keyframes flut{50%{transform:translateY(-10px) rotate(4deg)}}
+
+body{background:radial-gradient(800px 500px at 10% 0,#ffb020 0,transparent 55%),radial-gradient(800px 500px at 100% 100%,#e0407a 0,transparent 55%),#3a1a8a}
+.topo{display:flex;width:min(560px,100%);justify-content:space-between;align-items:center;font-weight:900;font-size:18px}
+.topo .p{background:#ffffff22;border-radius:14px;padding:6px 14px}
+.barra{width:min(560px,100%);height:14px;background:#0004;border-radius:99px;overflow:hidden}.barra i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#5fd068,#ffd23f 60%,#ff4d6a);transform-origin:left;transition:transform .2s linear}
+.cat{font-size:13px;font-weight:800;opacity:.85;letter-spacing:1px;text-transform:uppercase}
+.perg{font-size:clamp(20px,5.2vw,28px);font-weight:900;min-height:90px;display:flex;align-items:center;justify-content:center;max-width:560px;line-height:1.25}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,100%)}
+.op{background:#fff;color:#2a1a6a;font-weight:900;font-size:clamp(15px,4.4vw,20px);padding:16px 8px;border-radius:16px;box-shadow:0 5px 0 #0003;min-height:64px}
+.op:active{transform:translateY(3px)}.op.ok{background:#5fd068;color:#05340d}.op.no{background:#ff4d6a;color:#fff}.op.off{opacity:.55}
+.combo{min-height:24px;font-weight:900;color:#ffd23f;font-size:18px}
+.res{background:#ffffff1c;border-radius:20px;padding:16px 22px;font-size:17px;line-height:1.6}
+.pop{position:fixed;left:50%;top:30%;transform:translateX(-50%);font-size:34px;font-weight:900;pointer-events:none;animation:sobe .8s forwards;text-shadow:0 3px 0 #0006}
+@keyframes sobe{to{transform:translate(-50%,-70px);opacity:0}}
+</style></head><body>
+<section class="tela ver" id="menu"><div class="big">⚡</div><h1>Quiz Relâmpago<small>60 segundos para acertar o máximo!</small></h1>
+<div class="regra">Responda rápido: quanto mais depressa, <b>mais pontos</b>! Acertos seguidos criam um <b>combo</b> que multiplica os pontos. Errou? O combo zera.</div>
+<div class="regra" id="rec">Seu recorde: 0</div><button class="btn" id="bJ">▶ Jogar</button></section>
+<section class="tela" id="jogo"><div class="topo"><span class="p">⏱ <span id="tm">60</span>s</span><span class="combo" id="cb"></span><span class="p">⭐ <span id="pt">0</span></span></div>
+<div class="barra"><i id="br"></i></div><div class="cat" id="ct"></div><div class="perg" id="pg"></div><div class="ops" id="ops"></div></section>
+<section class="tela" id="fim"><div class="big" id="fE">🏆</div><h1 id="fT">Tempo esgotado!</h1><div class="res" id="fR"></div><button class="btn" id="bN">Jogar de novo</button></section>
+<script>
+const $=id=>document.getElementById(id);
+const Q=[
+['Animais','Qual é o maior animal do mundo?','Baleia-azul','Elefante','Girafa','Tubarão-branco'],
+['Animais','Quantas patas tem uma aranha?','8','6','10','12'],
+['Animais','Qual animal é chamado de rei da selva?','Leão','Tigre','Urso','Gorila'],
+['Animais','Qual destes animais bota ovos?','Galinha','Vaca','Cachorro','Gato'],
+['Animais','O morcego é um…','Mamífero','Pássaro','Réptil','Inseto'],
+['Animais','Qual ave não voa e vive em lugares gelados?','Pinguim','Arara','Coruja','Pardal'],
+['Animais','Quem produz o mel?','Abelha','Formiga','Borboleta','Joaninha'],
+['Animais','Qual é o animal terrestre mais rápido?','Guepardo','Leão','Cavalo','Coelho'],
+['Animais','A lagarta se transforma em…','Borboleta','Abelha','Libélula','Besouro'],
+['Animais','Qual destes animais é um réptil?','Jacaré','Sapo','Golfinho','Pato'],
+['Animais','Qual animal tem uma bolsa para carregar o filhote?','Canguru','Coala','Urso','Macaco'],
+['Animais','Quantas pernas tem um inseto?','6','4','8','10'],
+['Animais','Qual é o maior mamífero terrestre?','Elefante','Rinoceronte','Girafa','Hipopótamo'],
+['Animais','O golfinho é um…','Mamífero','Peixe','Réptil','Anfíbio'],
+['Brasil e mundo','Qual é a capital do Brasil?','Brasília','Rio de Janeiro','São Paulo','Salvador'],
+['Brasil e mundo','Em qual estado fica Porto Seguro?','Bahia','Ceará','Pernambuco','Espírito Santo'],
+['Brasil e mundo','Qual é o maior rio do Brasil?','Amazonas','São Francisco','Paraná','Tietê'],
+['Brasil e mundo','Quantos estados tem o Brasil, sem contar o Distrito Federal?','26','20','27','30'],
+['Brasil e mundo','O Brasil fica em qual continente?','América do Sul','Europa','África','Ásia'],
+['Brasil e mundo','Qual oceano banha o litoral brasileiro?','Atlântico','Pacífico','Índico','Ártico'],
+['Brasil e mundo','Qual é a capital da Argentina?','Buenos Aires','Lima','Santiago','Montevidéu'],
+['Brasil e mundo','Qual é a capital da França?','Paris','Roma','Londres','Madri'],
+['Brasil e mundo','A pizza é famosa em qual país?','Itália','Japão','Egito','Canadá'],
+['Brasil e mundo','Onde fica a Estátua da Liberdade?','Estados Unidos','França','Inglaterra','México'],
+['Brasil e mundo','Qual é o maior oceano do planeta?','Pacífico','Atlântico','Índico','Ártico'],
+['Brasil e mundo','Qual é o continente mais frio?','Antártida','Europa','Ásia','Oceania'],
+['Brasil e mundo','Em que ano os portugueses chegaram ao Brasil?','1500','1822','1400','1600'],
+['Brasil e mundo','Em qual cidade fica o Cristo Redentor?','Rio de Janeiro','São Paulo','Salvador','Recife'],
+['Brasil e mundo','Qual é a maior floresta tropical do mundo?','Amazônica','Mata Atlântica','Floresta Negra','Pantanal'],
+['Brasil e mundo','Qual país sediou a Copa do Mundo de 2014?','Brasil','Alemanha','Rússia','África do Sul'],
+['Ciência','Em qual planeta nós vivemos?','Terra','Marte','Vênus','Júpiter'],
+['Ciência','Qual planeta é o mais próximo do Sol?','Mercúrio','Vênus','Terra','Netuno'],
+['Ciência','Qual é a estrela do nosso Sistema Solar?','Sol','Lua','Marte','Sirius'],
+['Ciência','Quantos planetas tem o Sistema Solar?','8','7','9','10'],
+['Ciência','A água ferve a quantos graus Celsius, ao nível do mar?','100','50','80','200'],
+['Ciência','Qual gás precisamos respirar para viver?','Oxigênio','Hélio','Gás carbônico','Hidrogênio'],
+['Ciência','Qual planeta é conhecido como planeta vermelho?','Marte','Vênus','Saturno','Mercúrio'],
+['Ciência','Qual órgão bombeia o sangue pelo corpo?','Coração','Pulmão','Estômago','Cérebro'],
+['Ciência','Como se chama o satélite natural da Terra?','Lua','Sol','Estrela-d’alva','Cometa'],
+['Ciência','Qual é o maior planeta do Sistema Solar?','Júpiter','Saturno','Terra','Urano'],
+['Ciência','Quantas cores tem o arco-íris?','7','5','6','8'],
+['Ciência','Qual sentido usamos com o nariz?','Olfato','Audição','Paladar','Visão'],
+['Ciência','O que a água vira quando congela?','Gelo','Vapor','Nuvem','Areia'],
+['Ciência','As plantas precisam de qual energia para fazer seu alimento?','Luz do sol','Vento','Som','Chuva de granizo'],
+['Matemática','Quanto é 7 × 8?','56','54','48','63'],
+['Matemática','Quanto é 100 ÷ 4?','25','20','40','50'],
+['Matemática','Quanto é 15 + 27?','42','32','41','52'],
+['Matemática','Quantos lados tem um hexágono?','6','5','7','8'],
+['Matemática','Qual é a metade de 90?','45','40','50','35'],
+['Matemática','Quanto é 9 × 9?','81','72','79','91'],
+['Matemática','Quantos minutos tem uma hora?','60','50','100','30'],
+['Matemática','Quantos meses tem o ano?','12','10','11','13'],
+['Matemática','Quanto é 1000 − 250?','750','850','650','800'],
+['Matemática','Quantos lados tem um triângulo?','3','4','5','2'],
+['Matemática','Quanto é 144 ÷ 12?','12','14','11','13'],
+['Matemática','Quantos anos tem um século?','100','10','1000','50'],
+['Português','Qual palavra está escrita certo?','Exceção','Eceção','Excessão','Exeção'],
+['Português','Qual é o plural de “pão”?','Pães','Pãos','Pões','Pãe'],
+['Português','Qual é o oposto de “alto”?','Baixo','Grande','Largo','Forte'],
+['Português','Quantas letras tem o alfabeto atual?','26','23','24','28'],
+['Português','Qual palavra tem o mesmo sentido de “feliz”?','Contente','Triste','Bravo','Cansado'],
+['Português','Qual é o feminino de “ator”?','Atriz','Atora','Atriza','Atoria'],
+['Português','Qual é o plural de “animal”?','Animais','Animales','Animals','Animãos'],
+['Português','Qual é o antônimo de “ligar”?','Desligar','Religar','Acender','Apertar'],
+['Cultura','Quem pintou a Mona Lisa?','Leonardo da Vinci','Picasso','Van Gogh','Michelangelo'],
+['Cultura','Quantos jogadores de um time ficam em campo no futebol?','11','9','10','12'],
+['Cultura','Qual esporte usa raquete e bolinha amarela?','Tênis','Vôlei','Basquete','Natação'],
+['Cultura','Misturando azul e amarelo, qual cor sai?','Verde','Roxo','Laranja','Rosa'],
+['Cultura','Misturando vermelho e amarelo, qual cor sai?','Laranja','Verde','Roxo','Marrom'],
+['Cultura','Quantas cores tem o semáforo?','3','2','4','5'],
+['Cultura','Qual instrumento tem teclas brancas e pretas?','Piano','Violão','Flauta','Tambor'],
+['Cultura','Quantas notas musicais existem (dó, ré, mi…)?','7','5','8','12'],
+['Cultura','Qual boneca de pano fala no Sítio do Picapau Amarelo?','Emília','Narizinho','Dona Benta','Tia Nastácia'],
+['Cultura','Qual personagem do folclore brasileiro tem uma perna só?','Saci','Curupira','Boto','Iara'],
+['Cultura','Qual é o ingrediente principal do brigadeiro?','Leite condensado','Farinha','Ovo','Banana'],
+['Cultura','Qual destes doces de festa junina é feito de milho?','Canjica','Brigadeiro','Pudim','Cocada'],
+['Cultura','O Curupira tem o que de diferente?','Pés virados para trás','Três olhos','Asas','Cabelo azul']
+];
+let fila=[],ix=0,pts=0,combo=0,tempo=60,t0=0,iv=null,trava=false,acertos=0,erros=0,maxCombo=0,atual=null,tq=0;
+let rec=+(localStorage.getItem('qr.rec')||0);$('rec').textContent='Seu recorde: '+rec;
+const emb=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function tela(id){document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('ver',s.id===id))}
+function pergunta(){
+  if(ix>=fila.length){fila=emb(Q);ix=0}
+  const q=fila[ix++];atual=q;$('ct').textContent=q[0];$('pg').textContent=q[1];
+  const ops=emb(q.slice(2).map((t,i)=>({t,c:i===0})));
+  $('ops').innerHTML=ops.map((o,i)=>`<button class="op" data-c="${o.c?1:0}">${o.t}</button>`).join('');trava=false;tq=performance.now();
+}
+function pop(t,cor){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.color=cor;document.body.appendChild(d);setTimeout(()=>d.remove(),850)}
+$('ops').onclick=e=>{const b=e.target.closest('.op');if(!b||trava)return;trava=true;
+  const ok=b.dataset.c==='1';
+  document.querySelectorAll('.op').forEach(o=>{if(o.dataset.c==='1')o.classList.add('ok');else if(o===b)o.classList.add('no');else o.classList.add('off')});
+  if(ok){const seg=(performance.now()-tq)/1000;const bonus=Math.max(0,Math.round(5-seg));combo++;maxCombo=Math.max(maxCombo,combo);acertos++;
+    const mult=Math.min(5,1+Math.floor(combo/3));const g=(10+bonus)*mult;pts+=g;pop('+'+g,'#8dff9a');beep(520+combo*30,.09)}
+  else{combo=0;erros++;pop('✗','#ff8a9a');beep(160,.25,'sawtooth')}
+  $('pt').textContent=pts;$('cb').textContent=combo>=3?`🔥 combo x${Math.min(5,1+Math.floor(combo/3))}`:'';
+  setTimeout(()=>{if(tempo>0)pergunta()},ok?350:900)};
+let ac=null;function beep(f,d,tp){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=tp||'sine';o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function comecar(){fila=emb(Q);ix=0;pts=0;combo=0;maxCombo=0;acertos=0;erros=0;tempo=60;$('pt').textContent=0;$('cb').textContent='';$('tm').textContent=60;$('br').style.transform='scaleX(1)';tela('jogo');pergunta();t0=performance.now();
+  clearInterval(iv);iv=setInterval(()=>{tempo=Math.max(0,60-Math.floor((performance.now()-t0)/1000));$('tm').textContent=tempo;$('br').style.transform='scaleX('+Math.max(0,1-(performance.now()-t0)/60000)+')';if(tempo<=0){clearInterval(iv);acabou()}},100)}
+function acabou(){trava=true;const novo=pts>rec;if(novo){rec=pts;localStorage.setItem('qr.rec',rec)}
+  $('fE').textContent=novo?'🏆':pts>300?'🎉':'⚡';$('fT').textContent=novo?'Novo recorde!':'Tempo esgotado!';
+  $('fR').innerHTML=`Pontos: <b>${pts}</b><br>Acertos: <b>${acertos}</b> · Erros: <b>${erros}</b><br>Maior combo: <b>${maxCombo}</b><br>Recorde: ${rec}`;
+  setTimeout(()=>tela('fim'),500);try{parent.postMessage({type:'score',game:'quiz-relampago',score:pts},'*')}catch(e){}}
+$('bJ').onclick=comecar;$('bN').onclick=comecar;$('rec').textContent='Seu recorde: '+rec;
+if(window.parent!==window)try{parent.postMessage('game-ready','*')}catch(e){}
+</script></body></html>
