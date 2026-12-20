@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221f",
+    "v": "20261221g",
     "ranking": true,
     "featured": true
   },
@@ -32,7 +32,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221f"
+    "v": "20261221g"
   },
   {
     "slug": "ferro-e-forca",
@@ -72,7 +72,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221f"
+    "v": "20261221g"
   },
   {
     "slug": "shooberry",
@@ -86,7 +86,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221f"
+    "v": "20261221g"
   },
   {
     "slug": "counter-call",
@@ -100,7 +100,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221f"
+    "v": "20261221g"
   },
   {
     "slug": "space-sky",
@@ -114,7 +114,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221f"
+    "v": "20261221g"
   },
   {
     "slug": "light-crossing",
@@ -128,6 +128,6 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221f"
+    "v": "20261221g"
   }
 ];
