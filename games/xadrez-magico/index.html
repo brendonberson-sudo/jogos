@@ -60,7 +60,7 @@ body.cine #barra,body.cine #status{opacity:.12}
 <div id="fps"></div><div id="grito"></div><div id="clarao"></div><div class="barra-cine" style="top:0"></div><div class="barra-cine" style="bottom:0"></div>
 <div id="barra">
   <button id="bNovo">Novo jogo</button><button id="bVoltar">Desfazer</button><button id="bGirar">Girar</button>
-  <button id="bQ">Gráficos</button><button id="bCen">Cenário</button><button id="bSom" class="on">Som</button><button id="bMus" class="on">Música</button><button id="bVoz" class="on">Narrador</button><button id="bRapido">Duelos rápidos</button><button id="bSimb" class="on">Símbolos</button><button id="bChat" style="display:none">💬 Conversar</button>
+  <button id="bQ">Gráficos</button><button id="bCen">Cenário</button><button id="bSom" class="on">Som</button><button id="bMus" class="on">Música</button><button id="bRapido">Duelos rápidos</button><button id="bSimb" class="on">Símbolos</button><button id="bChat" style="display:none">💬 Conversar</button>
 </div>
 <div class="tela ver" id="inicio"><div class="painel">
   <h1>🏰 Xadrez Mágico ✨</h1>
@@ -297,7 +297,7 @@ const Som=(()=>{
   };
 })();
 
-const Voz=(()=>{let on=true,voz=null;const ok='speechSynthesis' in window;
+const Voz=(()=>{let on=false,voz=null;const ok='speechSynthesis' in window;
   function carregar(){try{const l=speechSynthesis.getVoices();voz=l.find(v=>/pt[-_]BR/i.test(v.lang))||l.find(v=>/^pt/i.test(v.lang))||null}catch(e){}}
   if(ok){carregar();try{speechSynthesis.onvoiceschanged=carregar}catch(e){}}
   return {falar(t,prio){if(!on||!ok)return;try{if(speechSynthesis.speaking){if(!prio)return;speechSynthesis.cancel()}const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(voz)u.voice=voz;u.pitch=1.05;u.rate=1.02;u.volume=1;speechSynthesis.speak(u)}catch(e){}},
@@ -1022,7 +1022,7 @@ $('bQ').onclick=()=>{const est=['a',0,1,2,3],at=autoQ?'a':Q,prox=est[(est.indexO
   try{localStorage.setItem('xq',prox)}catch(e){}
   if(prox==='a'){autoQ=true;aplicarQ(movel?2:((navigator.hardwareConcurrency||4)>=8?0:1))}else{autoQ=false;aplicarQ(prox)}rotQ()};
 $('bMus').onclick=e=>{Som.ligar();e.target.classList.toggle('on',Som.alternarMusica())};
-$('bVoz').onclick=e=>{e.target.classList.toggle('on',Voz.alternar())};
+
 $('bSom').onclick=e=>{Som.ligar();e.target.classList.toggle('on',Som.mudar())};
 $('bRapido').onclick=e=>{rapido=!rapido;e.target.classList.toggle('on',rapido)};
 $('bSimb').onclick=e=>{mostrarSimb=!mostrarSimb;e.target.classList.toggle('on',mostrarSimb);for(const p of pecas)if(p)p.simb.visible=mostrarSimb};
