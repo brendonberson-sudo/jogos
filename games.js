@@ -16,12 +16,13 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221h",
+    "v": "20261221i",
     "ranking": true,
     "featured": true
   },
   {
     "slug": "xadrez-magico",
+    "cover": "covers/xadrez-magico.jpg",
     "title": "Xadrez Mágico",
     "tag": "Estratégia",
     "desc": "Xadrez 3D divertido: cada captura vira uma brincadeira com bolhas, estrelas e confete!",
@@ -32,7 +33,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221h"
+    "v": "20261221i"
   },
   {
     "slug": "ferro-e-forca",
@@ -62,6 +63,7 @@ window.GAMES = [
   },
   {
     "slug": "tuck-pop",
+    "cover": "covers/tuck-pop.jpg",
     "title": "Tuck Pop",
     "tag": "Quebra-cabeça",
     "desc": "Encaixe os blocos, complete linhas e veja tudo estourar! Modos clássico, relax, aventura e puzzle do dia.",
@@ -72,10 +74,11 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221h"
+    "v": "20261221i"
   },
   {
     "slug": "shooberry",
+    "cover": "covers/shooberry.jpg",
     "title": "Shooberry",
     "tag": "Estratégia",
     "desc": "Cultive plantinhas amigas e espante os bichinhos do piquenique. Ninguém se machuca!",
@@ -86,10 +89,11 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221h"
+    "v": "20261221i"
   },
   {
     "slug": "counter-call",
+    "cover": "covers/counter-call.jpg",
     "title": "Counter Call",
     "tag": "Simulação",
     "desc": "Cuide de uma lanchonete 3D: faça os pedidos, monte a bandeja e sirva antes que a paciência acabe.",
@@ -100,10 +104,11 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221h"
+    "v": "20261221i"
   },
   {
     "slug": "space-sky",
+    "cover": "covers/space-sky.jpg",
     "title": "Space Sky",
     "tag": "Aventura",
     "desc": "Monte seu foguete e voe pelo sistema solar em 3D, visite planetas, conheça alienígenas e aprenda sobre o espaço. (em inglês)",
@@ -114,10 +119,11 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221h"
+    "v": "20261221i"
   },
   {
     "slug": "light-crossing",
+    "cover": "covers/light-crossing.jpg",
     "title": "Light Crossing",
     "tag": "Aventura",
     "desc": "Construa uma vida aconchegante na Ilha Driftlight: faça amigos, pesque, decore sua casa e acenda o farol. (em inglês)",
@@ -128,6 +134,6 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221h"
+    "v": "20261221i"
   }
 ];
