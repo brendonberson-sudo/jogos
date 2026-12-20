@@ -167,8 +167,10 @@ const Net=(()=>{
     r.onclick=()=>{c.classList.remove('ver');lobby.send({type:'broadcast',event:'recusa',payload:{de:eu,para:p.de,id:p.id}})};
     B.append(a,r);c.classList.add('ver');Som.ligar();Som.toque();setTimeout(()=>{if(c.dataset.id===p.id)c.classList.remove('ver')},30000);
   }
+  let gid='',rod=0;
+  function relatar(venci){if(!ativo||!gid)return;try{parent.postMessage({type:'vitoria',game:cfg.slug,partida:gid+(rod++),resultado:venci?'v':'d'},'*')}catch(e){}}
   async function comecar(nick,id,desafiante){
-    adv=nick;const cb=parseInt(id.slice(0,4),36)%2;const idx=desafiante?cb:1-cb;
+    adv=nick;gid=id;rod=0;const cb=parseInt(id.slice(0,4),36)%2;const idx=desafiante?cb:1-cb;
     try{
       const c=await cliente();
       jogo=c.channel('jf-'+cfg.canal+'-'+id,{config:{presence:{key:eu.toLowerCase()},broadcast:{self:false}}});
@@ -201,7 +203,7 @@ const Net=(()=>{
     if(lobby)lobby.track({nick:eu,livre:true}).catch(()=>{});
     if(era||paraLobby)abrir()
   }
-  return {init(c){cfg=c;montar()},abrir,painel,sair:(a,l)=>sair(a,l),enviar(p){if(jogo)jogo.send({type:'broadcast',event:'lance',payload:p})},ativo:()=>ativo,adv:()=>adv||'amigo',desconectar(){sair(false,false);ativo=false}};
+  return {relatar,init(c){cfg=c;montar()},abrir,painel,sair:(a,l)=>sair(a,l),enviar(p){if(jogo)jogo.send({type:'broadcast',event:'lance',payload:p})},ativo:()=>ativo,adv:()=>adv||'amigo',desconectar(){sair(false,false);ativo=false}};
 })();
 
 const $=id=>document.getElementById(id);
@@ -349,6 +351,7 @@ function terminar(v,motivo){
   else if(modo==='2'){T='🎉 '+(v===0?'As azuis':'As laranjas')+' venceram!';P='Que partida! Quem quer a revanche?';Som.vitoria();confete(34,['👑','✨','⭐'])}
   else if(v===minha){T='🎉 Você venceu!';P=motivo==='Sem jogadas!'?'Seu adversário ficou sem jogadas.':'Mandou muito bem!';Som.vitoria();confete(40,['👑','✨','⭐','🎉'])}
   else{T=modo==='pc'?'O computador venceu!':'😅 '+nomeAdv+' venceu!';P='Quase! Quer a revanche?';Som.derrota()}
+  if(modo==='online'&&v>=0)Net.relatar(v===minha);
   if(modo==='online')$('bDeNovo').textContent='Pedir revanche';else $('bDeNovo').textContent='Jogar de novo';
   $('fimT').textContent=T;$('fimP').textContent=P;setTimeout(()=>$('fim').classList.add('ver'),900);
 }
@@ -398,7 +401,7 @@ $('bDeNovo').onclick=()=>{Som.clique();
   if(modo==='online'){rvM=true;$('bDeNovo').disabled=true;$('fimP').textContent='Esperando '+nomeAdv+' aceitar a revanche…';Net.enviar({rev:1});checaRev()}
   else{if(modo==='pc')minha=1-minha;novo()}};
 function checaRev(){if(rvM&&rvA){minha=1-minha;novo()}}
-Net.init({nome:'Damas Mágicas',canal:'damas',
+Net.init({nome:'Damas Mágicas',canal:'damas',slug:'damas-magicas',
   onFecharLobby(){tela('menu')},
   onComecar({adv,idx}){modo='online';magia=true;minha=idx;nomeEu='Você';nomeAdv=adv;sc=[0,0];tela('jogo');$('bChat').style.display='';novo()},
   onLance(p){

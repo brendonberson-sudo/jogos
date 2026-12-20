@@ -61,6 +61,9 @@ async function submit(game,score,noPend){
 }
 async function myRank(game){const t=await token();const r=await raw('/rest/v1/rpc/my_rank',{token:t,body:{p_game:game}});return r&&r[0]||null}
 async function top(game,n=20){return await raw('/rest/v1/rpc/top_scores',{body:{p_game:game,p_limit:n}})}
-window.Conta={get user(){return sess},onChange:f=>subs.push(f),signup,login,logout,del,submit,top,myRank,checkNick,hasPending:()=>Object.keys(pend()).length>0};
+async function vitoria(game,partida,res){const t=await token();await raw('/rest/v1/rpc/reportar_resultado',{token:t,body:{p_jogo:game,p_partida:partida,p_resultado:res}})}
+async function topW(game,n=20){return await raw('/rest/v1/rpc/top_vitorias',{body:{p_game:game,p_limit:n}})}
+async function myW(game){const t=await token();const r=await raw('/rest/v1/rpc/my_wins',{token:t,body:{p_game:game}});return r&&r[0]||null}
+window.Conta={vitoria,topW,myW,get user(){return sess},onChange:f=>subs.push(f),signup,login,logout,del,submit,top,myRank,checkNick,hasPending:()=>Object.keys(pend()).length>0};
 if(sess)flush();
 })();

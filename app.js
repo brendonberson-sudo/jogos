@@ -49,6 +49,7 @@ function open(slug,push=true){
 addEventListener('message',e=>{
   if(e.data==='game-ready'&&cur){ready=true;clearTimeout(open.t2);$('spin').classList.add('off');$('mFrame').querySelector('.fail')?.remove();return}
   const d=e.data,fr=$('mFrame').querySelector('iframe');
+  if(d&&d.type==='vitoria'&&cur&&fr&&e.source===fr.contentWindow&&d.game===cur.slug&&cur.wins&&C.user&&/^[a-z0-9]{6,12}$/.test(d.partida)&&(d.resultado==='v'||d.resultado==='d'))C.vitoria(d.game,d.partida,d.resultado).then(()=>d.resultado==='v'&&toast('🏅 Vitória registrada no ranking!')).catch(()=>{});
   if(d&&d.type==='score'&&cur&&fr&&e.source===fr.contentWindow&&d.game===cur.slug)onScore(cur,Math.floor(+d.score||0));
 });
 function fail(g){
@@ -115,7 +116,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)
 /* ranking */
 let rg=null;
 function openRank(slug){
-  const l=GAMES.filter(g=>g.ranking&&g.ready);if(!l.length){toast('O ranking chega em breve!');return}
+  const l=GAMES.filter(g=>(g.ranking||g.wins)&&g.ready);if(!l.length){toast('O ranking chega em breve!');return}
   rg=(l.find(g=>g.slug===slug)||l[0]).slug;
   $('rTabs').innerHTML=l.map(g=>`<button class="chip ${g.slug===rg?'on':''}" data-rg="${g.slug}">${esc(g.emoji)} ${esc(g.title)}</button>`).join('');
   show('rank');loadRank();
@@ -124,12 +125,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rg]');if(t
 async function loadRank(){
   const g=GAMES.find(x=>x.slug===rg),L=$('rList'),M=$('rMsg'),me=$('rMe'),mine=rg;
   L.innerHTML='';M.textContent='Carregando…';me.hidden=true;
-  let rows;try{rows=await C.top(rg,20)}catch(e){if(mine===rg)M.textContent='Não deu para carregar o ranking agora.';return}
+  let rows;try{rows=await (g.wins?C.topW(rg,20):C.top(rg,20))}catch(e){if(mine===rg)M.textContent='Não deu para carregar o ranking agora.';return}
   if(mine!==rg)return;
   const u=C.user;
-  L.innerHTML=rows.map(r=>`<li class="${u&&r.nick===u.nick?'mine':''}"><span class="n">${medal(+r.rank)}</span><span class="nm">${esc(r.nick)}</span><span class="sc">${fmt(r.best)}${esc(unit(g))}</span></li>`).join('');
+  L.innerHTML=rows.map(r=>`<li class="${u&&r.nick===u.nick?'mine':''}"><span class="n">${medal(+r.rank)}</span><span class="nm">${esc(r.nick)}</span><span class="sc">${fmt(r.best)}${esc(g.wins?(+r.best===1?' vitória':' vitórias'):unit(g))}</span></li>`).join('');
   M.textContent=rows.length?(u?'':'Crie uma conta para aparecer aqui!'):'Ninguém no ranking ainda. Seja o primeiro!';
-  if(u){try{const m=await C.myRank(rg);if(mine===rg&&m){me.hidden=false;me.textContent=`Você: ${m.rank}º lugar · ${fmt(m.best)}${unit(g)}`}else if(mine===rg){me.hidden=false;me.textContent='Jogue para entrar no ranking!'}}catch(e){}}
+  if(u){try{const m=await (g.wins?C.myW(rg):C.myRank(rg));if(mine===rg&&m){me.hidden=false;me.textContent=`Você: ${m.rank}º lugar · ${fmt(m.best)}${g.wins?' vit.':unit(g)}`}else if(mine===rg){me.hidden=false;me.textContent=g.wins?'Vença uma partida online para entrar no ranking!':'Jogue para entrar no ranking!'}}catch(e){}}
 }
 $('bRank').onclick=()=>openRank(cur&&cur.slug);$('mRank').onclick=()=>openRank(cur&&cur.slug);
 /* pontuação vinda do jogo */

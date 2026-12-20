@@ -920,6 +920,7 @@ async function fimDeLance(g){
   if(r){
     jogando=false;atualizar();
     if(r.mate){
+      if(modo==='online')Online.relatar(s.v!==minha);
       gritar('XEQUE-MATE!',2600);Som.trompa();Voz.falar('Xeque-mate! Que jogo legal!',true);await espera(.9);if(g!==ger)return;
       const q=Motor.rei(s.b,s.v),p=posSq(q);
       confete(p.clone().setY(1),220,6);estrelasAdd(p.clone().setY(1),60);anelChoque(p,0xffe14a,3,.9);
@@ -1076,7 +1077,7 @@ const Online=(()=>{
   const AMI=['Boa jogada! 👏','Boa sorte! 🍀','Valeu! 🤝','Ops! 😅','Bora jogar de novo? 🔁','Que partida legal! 🌟'];
   const PRO=['Tá fácil demais! 😎','Pensa rápido, tartaruga! 🐢','Vai perder, hein! 😜','Meu rei tá tranquilão… 👑','Acorda que é a sua vez! ⏰','Isso foi o seu melhor? 🤭'];
   const TODAS=[...EMO,...AMI,...PRO];
-  let sb=null,lobby=null,jogo=null,eu=null,adv=null,gid=null,pend=null,tmoP=null,ativo=false,vi=false,ultFala=0,ultRec=0,bolhaT;
+  let rod=0,sb=null,lobby=null,jogo=null,eu=null,adv=null,gid=null,pend=null,tmoP=null,ativo=false,vi=false,ultFala=0,ultRec=0,bolhaT;
   const sessao=()=>{try{const s=JSON.parse(localStorage.getItem('bbg.sess'));return s&&NICK.test(s.nick||'')?s:null}catch(e){return null}};
   async function cliente(){
     if(sb)return sb;
@@ -1132,7 +1133,7 @@ const Online=(()=>{
     setTimeout(()=>{if(c.dataset.id===p.id)c.classList.remove('ver')},30000);
   }
   async function comecar_(nick,id,desafiante){
-    adv=nick;gid=id;const cor=(parseInt(id.slice(0,4),36)%2)?'w':'b';minha=desafiante?cor:(cor==='w'?'b':'w');
+    adv=nick;gid=id;rod=0;const cor=(parseInt(id.slice(0,4),36)%2)?'w':'b';minha=desafiante?cor:(cor==='w'?'b':'w');
     try{
       const c=await cliente();
       jogo=c.channel('xm-'+id,{config:{presence:{key:eu.toLowerCase()},broadcast:{self:false}}});
@@ -1192,7 +1193,8 @@ const Online=(()=>{
   }
   $('bOnline').onclick=()=>{Som.ligar();Som.clique();abrir()};
   $('lobFechar').onclick=()=>{fecharLobby();$('inicio').classList.add('ver')};
-  return {enviarLance,painel,sair:(a)=>sair(a),adv:()=>adv||'amigo'};
+  function relatar(venci){if(!ativo||!gid)return;try{parent.postMessage({type:'vitoria',game:'xadrez-magico',partida:gid+(rod++),resultado:venci?'v':'d'},'*')}catch(e){}}
+  return {relatar,enviarLance,painel,sair:(a)=>sair(a),adv:()=>adv||'amigo'};
 })();
 </script>
 </body>

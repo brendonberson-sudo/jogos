@@ -16,12 +16,13 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221j",
+    "v": "20261221k",
     "ranking": true,
     "featured": true
   },
   {
     "slug": "xadrez-magico",
+    "wins": true,
     "cover": "covers/xadrez-magico.jpg",
     "title": "Xadrez Mágico",
     "tag": "Estratégia",
@@ -33,10 +34,11 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221j"
+    "v": "20261221k"
   },
   {
     "slug": "jogo-da-velha",
+    "wins": true,
     "cover": "covers/jogo-da-velha.jpg",
     "title": "Velha Fantasma",
     "tag": "Estratégia",
@@ -45,10 +47,11 @@ window.GAMES = [
     "colors": ["#7a4fe0", "#2a1a6b"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221j"
+    "v": "20261221k"
   },
   {
     "slug": "damas-magicas",
+    "wins": true,
     "cover": "covers/damas-magicas.jpg",
     "title": "Damas Mágicas",
     "tag": "Estratégia",
@@ -57,7 +60,7 @@ window.GAMES = [
     "colors": ["#3fa0ff", "#ff8f2e"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221j"
+    "v": "20261221k"
   },
   {
     "slug": "ferro-e-forca",
@@ -98,7 +101,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221j"
+    "v": "20261221k"
   },
   {
     "slug": "shooberry",
@@ -113,7 +116,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221j"
+    "v": "20261221k"
   },
   {
     "slug": "counter-call",
@@ -128,7 +131,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221j"
+    "v": "20261221k"
   },
   {
     "slug": "space-sky",
@@ -143,7 +146,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221j"
+    "v": "20261221k"
   },
   {
     "slug": "light-crossing",
@@ -158,6 +161,6 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221j"
+    "v": "20261221k"
   }
 ];
