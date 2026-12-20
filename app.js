@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 let GAMES=[],cat='Todos',term='',cur=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const grad=g=>`linear-gradient(135deg,${g.colors[0]},${g.colors[1]})`;
-const url=g=>`games/${g.slug}/index.html`;
+const url=g=>`games/${g.slug}/index.html?v=${g.v||1}`;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200)}
 function hero(){
   const g=GAMES.find(x=>x.featured&&x.ready)||GAMES.find(x=>x.ready);const h=$('hero');
