@@ -6933,6 +6933,7 @@ function finish(){
   $('oDn').textContent=d>bd?'NOVO RECORDE!':'Recorde: '+fmt(bd)+' m';
   $('oCn').textContent=c>bc?'NOVO RECORDE!':'Recorde: '+fmt(bc);
   if(d>bd)store.set(rk('bd'),d);if(c>bc)store.set(rk('bc'),c);
+  try{if(parent!==window)parent.postMessage({type:'score',game:'corre-andrew',score:d},'*')}catch(e){}
   $('oS').textContent=game.sc>0?`+${game.sc} moeda${game.sc>1?'s':''} especia${game.sc>1?'is':'l'} · total ${wallet}`:'Nenhuma moeda especial desta vez. Procure as roxas!';
   updWallet();$('hud').style.display='none';
   game.rec=d>bd&&d>=60;game.recT=0;

@@ -15,6 +15,8 @@ window.GAMES = [
     "aspect": "9/16",
     "ready": true,
     "handshake": true,
+    "unit": "m",
+    "ranking": true,
     "featured": true
   },
   {

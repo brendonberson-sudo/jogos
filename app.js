@@ -45,7 +45,11 @@ function open(slug,push=true){
   if(push)history.pushState({g:slug},'','#jogo='+slug);
   setTimeout(()=>fr.focus(),50);
 }
-addEventListener('message',e=>{if(e.data==='game-ready'&&cur){clearTimeout(open.t2);$('spin').classList.add('off')}});
+addEventListener('message',e=>{
+  if(e.data==='game-ready'&&cur){clearTimeout(open.t2);$('spin').classList.add('off');return}
+  const d=e.data,fr=$('mFrame').querySelector('iframe');
+  if(d&&d.type==='score'&&cur&&fr&&e.source===fr.contentWindow&&d.game===cur.slug)onScore(cur,Math.floor(+d.score||0));
+});
 function fail(g){
   const d=document.createElement('div');d.className='fail';
   d.innerHTML=`<b style="font-size:20px">O jogo demorou para responder</b><p>Seu navegador pode estar bloqueando os gráficos 3D dentro do popup. Tente abrir o jogo em uma aba própria. No Brave, desative os Shields (ícone do leão) para este site.</p><a href="${url(g)}" target="_blank" rel="noopener">Abrir em nova aba</a>`;
@@ -53,7 +57,7 @@ function fail(g){
 }
 function close(back=true){
   if($('modal').hidden)return;
-  $('modal').hidden=true;document.body.classList.remove('lock');$('mFrame').querySelector('iframe')?.remove();cur=null;
+  $('modal').hidden=true;document.body.classList.remove('lock');$('mFrame').querySelector('iframe')?.remove();cur=null;hideHint();
   if(back&&location.hash.startsWith('#jogo='))history.back();
 }
 document.addEventListener('click',e=>{
@@ -64,9 +68,81 @@ $('q').addEventListener('input',e=>{term=e.target.value.trim().toLowerCase();gri
 $('mClose').onclick=()=>close();$('mBack').onclick=()=>close();
 $('mReload').onclick=()=>{const f=$('mFrame').querySelector('iframe');if(f){$('spin').classList.remove('off');f.src=f.src}};
 $('mFull').onclick=()=>{const f=$('mFrame').querySelector('iframe');if(!f)return;(f.requestFullscreen||f.webkitRequestFullscreen||(()=>toast('Tela cheia não disponível neste aparelho')) ).call(f)};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden&&!document.fullscreenElement)close()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of['auth','rank'])if(!$(id).hidden){hide(id);return}if(!$('modal').hidden&&!document.fullscreenElement)close()});
 addEventListener('popstate',()=>{if(!$('modal').hidden)close(false);else if(location.hash.startsWith('#jogo='))open(location.hash.slice(6),false)});
 addEventListener('resize',()=>{if(cur&&!$('modal').hidden)size(cur)});
+
+/* ---------- conta e ranking ---------- */
+const C=window.Conta;let mode='login';
+const show=id=>{$(id).hidden=false};const hide=id=>{$(id).hidden=true};
+const medal=n=>n===1?'🥇':n===2?'🥈':n===3?'🥉':n;
+const fmt=n=>Number(n).toLocaleString('pt-BR');
+const unit=g=>g&&g.unit?' '+g.unit:' pontos';
+function paintAcc(){
+  const u=C.user,b=$('bAcc');
+  $('accT').textContent=u?'😀 '+u.nick:'Entrar';b.classList.toggle('in',!!u);b.setAttribute('aria-label',u?'Minha conta':'Entrar');
+}
+function authView(){
+  const u=C.user;$('aOut').hidden=!!u;$('aIn').hidden=!u;
+  if(u){$('aHi').textContent='Olá, '+u.nick+'! 👋';$('aSub').textContent='Você está conectado. Suas pontuações entram no ranking automaticamente.'}
+}
+function setMode(m){
+  mode=m;$('tLogin').classList.toggle('on',m==='login');$('tSign').classList.toggle('on',m==='sign');
+  $('aInfo').hidden=m!=='sign';$('aGo').textContent=m==='sign'?'Criar conta':'Entrar';$('aTitle').textContent=m==='sign'?'Criar conta':'Entrar';
+  $('aPass').autocomplete=m==='sign'?'new-password':'current-password';$('aErr').textContent='';
+}
+function openAuth(m){setMode(m||'login');authView();show('auth');if(!C.user)setTimeout(()=>$('aNick').focus(),60)}
+$('bAcc').onclick=()=>openAuth('login');
+$('tLogin').onclick=()=>setMode('login');$('tSign').onclick=()=>setMode('sign');
+$('aEye').onclick=()=>{const p=$('aPass');p.type=p.type==='password'?'text':'password'};
+$('aForm').onsubmit=async e=>{
+  e.preventDefault();const n=$('aNick').value.trim(),p=$('aPass').value,er=$('aErr'),b=$('aGo');er.textContent='';
+  if(mode==='sign'&&!$('aOk').checked){er.textContent='Peça para um adulto responsável ler e marque a caixinha.';return}
+  b.disabled=true;const t=b.textContent;b.textContent='Aguarde…';
+  try{mode==='sign'?await C.signup(n,p):await C.login(n,p);$('aPass').value='';hide('auth');toast(mode==='sign'?'Conta criada! Bem-vindo, '+C.user.nick+' 🎉':'Bem-vindo de volta, '+C.user.nick+'!');if(cur)hideHint()}
+  catch(x){er.textContent=x.message}
+  finally{b.disabled=false;b.textContent=t}
+};
+$('aOutBtn').onclick=()=>{C.logout();hide('auth');toast('Você saiu da conta.')};
+$('aDel').onclick=async()=>{
+  if(!confirm('Excluir sua conta e todas as suas pontuações do ranking? Isso não pode ser desfeito.'))return;
+  try{await C.del();hide('auth');toast('Conta excluída.')}catch(e){toast('Não deu para excluir agora. Tente de novo.')}
+};
+$('aRankBtn').onclick=()=>{hide('auth');openRank(cur&&cur.slug)};
+C.onChange(()=>{paintAcc();authView()});paintAcc();
+document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)hide(x.dataset.x)});
+/* ranking */
+let rg=null;
+function openRank(slug){
+  const l=GAMES.filter(g=>g.ranking&&g.ready);if(!l.length){toast('O ranking chega em breve!');return}
+  rg=(l.find(g=>g.slug===slug)||l[0]).slug;
+  $('rTabs').innerHTML=l.map(g=>`<button class="chip ${g.slug===rg?'on':''}" data-rg="${g.slug}">${esc(g.emoji)} ${esc(g.title)}</button>`).join('');
+  show('rank');loadRank();
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rg]');if(t){rg=t.dataset.rg;$('rTabs').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===t));loadRank()}});
+async function loadRank(){
+  const g=GAMES.find(x=>x.slug===rg),L=$('rList'),M=$('rMsg'),me=$('rMe'),mine=rg;
+  L.innerHTML='';M.textContent='Carregando…';me.hidden=true;
+  let rows;try{rows=await C.top(rg,20)}catch(e){if(mine===rg)M.textContent='Não deu para carregar o ranking agora.';return}
+  if(mine!==rg)return;
+  const u=C.user;
+  L.innerHTML=rows.map(r=>`<li class="${u&&r.nick===u.nick?'mine':''}"><span class="n">${medal(+r.rank)}</span><span class="nm">${esc(r.nick)}</span><span class="sc">${fmt(r.best)}${esc(unit(g))}</span></li>`).join('');
+  M.textContent=rows.length?(u?'':'Crie uma conta para aparecer aqui!'):'Ninguém no ranking ainda. Seja o primeiro!';
+  if(u){try{const m=await C.myRank(rg);if(mine===rg&&m){me.hidden=false;me.textContent=`Você: ${m.rank}º lugar · ${fmt(m.best)}${unit(g)}`}else if(mine===rg){me.hidden=false;me.textContent='Jogue para entrar no ranking!'}}catch(e){}}
+}
+$('bRank').onclick=()=>openRank(cur&&cur.slug);$('mRank').onclick=()=>openRank(cur&&cur.slug);
+/* pontuação vinda do jogo */
+function hideHint(){$('hint').hidden=true;clearTimeout(hideHint.t)}
+async function onScore(g,score){
+  if(!g.ranking||!(score>0))return;
+  if(!C.user){
+    await C.submit(g.slug,score);
+    const h=$('hint');h.textContent='🏆 Crie uma conta para salvar sua pontuação!';h.hidden=false;h.onclick=()=>{hideHint();openAuth('sign')};
+    clearTimeout(hideHint.t);hideHint.t=setTimeout(hideHint,9000);return;
+  }
+  try{const r=await C.submit(g.slug,score);if(r)toast(`🏆 Você está em ${r.rank}º lugar no ranking (${fmt(r.best)}${unit(g)})`)}
+  catch(e){toast('Não deu para enviar sua pontuação. Ela será enviada depois.')}
+}
 GAMES=window.GAMES||[];hero();chips();grid();
 if(location.hash.startsWith('#jogo='))open(location.hash.slice(6),false);
 })();

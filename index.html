@@ -13,6 +13,7 @@
 <header class="top">
   <a class="logo" href="./"><span class="lg-i">▶</span><span>BRENDON BERSON <b>GAMES</b></span></a>
   <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar jogo..." autocomplete="off" aria-label="Buscar jogo"></label>
+  <div class="hbt"><button id="bRank" class="hb" aria-label="Ranking">🏆<span>Ranking</span></button><button id="bAcc" class="hb acc" aria-label="Entrar"><span id="accT">Entrar</span></button></div>
 </header>
 
 <main>
@@ -23,7 +24,7 @@
   <p class="empty" id="empty" hidden>Nenhum jogo encontrado.</p>
 </main>
 
-<footer class="foot">Feito com ❤️ por <b>Brendon Berson</b> · Os jogos salvam seu progresso neste aparelho.</footer>
+<footer class="foot">Feito com ❤️ por <b>Brendon Berson</b> · Os jogos salvam seu progresso neste aparelho · <a href="privacidade.html">Privacidade</a></footer>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="mback" id="mBack"></div>
@@ -32,6 +33,7 @@
       <div class="mt"><span class="mi" id="mIcon"></span><b id="mTitle"></b></div>
       <div class="mbt">
         <a id="mTab" class="mlink" href="#" target="_blank" rel="noopener" title="Abrir em nova aba" aria-label="Abrir em nova aba">↗</a>
+        <button id="mRank" title="Ranking" aria-label="Ranking do jogo">🏆</button>
         <button id="mReload" title="Reiniciar" aria-label="Reiniciar jogo">↻</button>
         <button id="mFull" title="Tela cheia" aria-label="Tela cheia">⛶</button>
         <button id="mClose" title="Fechar (Esc)" aria-label="Fechar jogo">✕</button>
@@ -39,11 +41,51 @@
     </div>
     <div class="mframe" id="mFrame">
       <div class="spin" id="spin"><i></i><span>Carregando…</span></div>
+      <button class="hint" id="hint" hidden></button>
     </div>
+  </div>
+</div>
+<div class="modal sm" id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <div class="mback" data-x="auth"></div>
+  <div class="panel">
+    <button class="px" data-x="auth" aria-label="Fechar">✕</button>
+    <div id="aOut">
+      <h2 id="aTitle">Entrar</h2>
+      <div class="seg" role="tablist"><button id="tLogin" class="on" role="tab">Entrar</button><button id="tSign" role="tab">Criar conta</button></div>
+      <form id="aForm" autocomplete="on" novalidate>
+        <label>Apelido<input id="aNick" maxlength="12" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="ex: Foguetinho"></label>
+        <label>Senha<span class="pw"><input id="aPass" type="password" maxlength="40" autocomplete="current-password" placeholder="mínimo 6 caracteres"><button type="button" id="aEye" aria-label="Mostrar senha">👁</button></span></label>
+        <div id="aInfo" class="info2" hidden>
+          <p>🔒 Use um apelido que <b>não seja seu nome de verdade</b>. Não precisa de e-mail. Nunca conte sua senha para ninguém!</p>
+          <label class="chk"><input type="checkbox" id="aOk"> Um adulto responsável sabe que estou criando esta conta. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></label>
+        </div>
+        <p id="aErr" class="err" role="alert"></p>
+        <button class="big" id="aGo" type="submit">Entrar</button>
+      </form>
+    </div>
+    <div id="aIn" hidden>
+      <h2 id="aHi"></h2>
+      <p class="mut" id="aSub"></p>
+      <button class="big" id="aRankBtn">🏆 Ver ranking</button>
+      <button class="ghost" id="aOutBtn">Sair da conta</button>
+      <button class="link danger" id="aDel">Excluir minha conta</button>
+    </div>
+  </div>
+</div>
+<div class="modal sm" id="rank" hidden role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="mback" data-x="rank"></div>
+  <div class="panel">
+    <button class="px" data-x="rank" aria-label="Fechar">✕</button>
+    <h2 id="rTitle">🏆 Ranking</h2>
+    <div class="chips" id="rTabs"></div>
+    <div id="rMe" class="me" hidden></div>
+    <ol id="rList" class="rl"></ol>
+    <p id="rMsg" class="mut"></p>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="games.js"></script>
+<script src="auth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
