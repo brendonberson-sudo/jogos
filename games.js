@@ -32,7 +32,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261220f"
+    "v": "20261220g"
   },
   {
     "slug": "ferro-e-forca",

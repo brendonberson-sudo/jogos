@@ -18,6 +18,19 @@ button.on{background:linear-gradient(#a8381f,#541a10 60%,#3a1009);border-color:#
 @media (max-width:640px){#barra{gap:4px;padding:6px}#barra button{font-size:12px;padding:6px 8px}#status{padding:4px 14px}#turno{font-size:14px}#baixas{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<style>
+#lobLista{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:46vh;overflow:auto}
+.jog{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0007;border:1px solid #9a703866;border-radius:4px;padding:6px 10px;font-size:16px}
+.jog small{opacity:.7;font-size:12px}
+#bolha{position:fixed;top:78px;left:50%;transform:translateX(-50%) scale(.8);background:#fff8e6;color:#2a1608;border:3px solid #e8b65a;border-radius:18px;padding:8px 16px;font-size:clamp(15px,3.6vw,22px);font-weight:700;opacity:0;pointer-events:none;transition:all .25s;z-index:4;max-width:92vw;text-align:center}
+#bolha.ver{opacity:1;transform:translateX(-50%) scale(1)}
+#falas{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);width:min(94vw,440px);background:linear-gradient(#2a190fee,#140a06ee);border:1px solid #9a7038;border-radius:6px;padding:8px;z-index:4;display:none;max-height:58vh;overflow:auto}
+#falas.ver{display:block}
+.fl{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:4px 0}
+.fl.sub{font-size:12px;opacity:.8;margin-top:8px}
+.fl button{font-size:13px;padding:6px 9px}
+.fl button:disabled{opacity:.4}
+</style>
 </head>
 <body>
 <style>
@@ -47,7 +60,7 @@ body.cine #barra,body.cine #status{opacity:.12}
 <div id="fps"></div><div id="grito"></div><div id="clarao"></div><div class="barra-cine" style="top:0"></div><div class="barra-cine" style="bottom:0"></div>
 <div id="barra">
   <button id="bNovo">Novo jogo</button><button id="bVoltar">Desfazer</button><button id="bGirar">Girar</button>
-  <button id="bQ">Gráficos</button><button id="bCen">Cenário</button><button id="bSom" class="on">Som</button><button id="bMus" class="on">Música</button><button id="bVoz" class="on">Narrador</button><button id="bRapido">Duelos rápidos</button><button id="bSimb" class="on">Símbolos</button>
+  <button id="bQ">Gráficos</button><button id="bCen">Cenário</button><button id="bSom" class="on">Som</button><button id="bMus" class="on">Música</button><button id="bVoz" class="on">Narrador</button><button id="bRapido">Duelos rápidos</button><button id="bSimb" class="on">Símbolos</button><button id="bChat" style="display:none">💬 Conversar</button>
 </div>
 <div class="tela ver" id="inicio"><div class="painel">
   <h1>🏰 Xadrez Mágico ✨</h1>
@@ -55,12 +68,22 @@ body.cine #barra,body.cine #status{opacity:.12}
   <div class="linha" id="modos"><button data-m="ia" class="on">Contra o computador</button><button data-m="2">Dois jogadores</button></div>
   <div class="linha" id="niveis"><button data-n="1">Escudeiro</button><button data-n="2" class="on">Cavaleiro</button><button data-n="3">Mestre</button></div>
   <div class="linha"><button id="bComecar" style="font-size:20px;padding:12px 26px">Vamos jogar!</button></div>
+  <div class="linha"><button id="bOnline" style="font-size:17px;padding:10px 20px">🌐 Jogar online</button></div>
   <p style="opacity:.75;font-size:13px">Toque na peça e depois no destino. Arraste para mover a câmera; role ou faça pinça para aproximar.</p>
 </div></div>
 <div class="tela" id="promo"><div class="painel"><p>Seu soldadinho chegou ao outro lado. Ele se torna:</p>
   <div class="linha"><button data-p="q">♛ Rainha</button><button data-p="r">♜ Torre</button><button data-p="b">♝ Bispo</button><button data-p="n">♞ Cavalo</button></div></div></div>
 <div class="tela" id="fim"><div class="painel"><h1 id="fimT"></h1><p id="fimP"></p><div class="linha"><button id="bRevanche">Jogar de novo</button><button id="bVer">Ver o campo</button></div></div></div>
 
+<div class="tela" id="lobby"><div class="painel">
+  <h1 style="font-size:26px">🌐 Lobby</h1>
+  <p id="lobMsg">Conectando…</p>
+  <div id="lobLista"></div>
+  <div class="linha"><button id="lobFechar">Voltar</button></div>
+</div></div>
+<div class="tela" id="convite"><div class="painel"><h1 style="font-size:24px" id="convT"></h1><p id="convP"></p><div class="linha" id="convB"></div></div></div>
+<div id="bolha"></div>
+<div id="falas"><div class="fl" id="flEmo"></div><div class="fl" id="flAmi"></div><div class="fl sub">Provocar 😈</div><div class="fl" id="flPro"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 
 <script id="motor">
@@ -884,7 +907,7 @@ async function executar(m){
 }
 function resultado(){
   const s=atual(),sem=!Motor.legais(s).length,xq=Motor.emXeque(s);
-  if(sem&&xq)return{mate:true,t:'XEQUE-MATE!',p:(s.v==='w'?'O Reino Rubi':'O Reino de Marfim')+' ganhou o jogo! Parabéns!'};
+  if(sem&&xq)return{mate:true,t:'XEQUE-MATE!',p:modo==='online'?((s.v===minha?Online.adv():'Você')+' ganhou o jogo! Parabéns!'):(s.v==='w'?'O Reino Rubi':'O Reino de Marfim')+' ganhou o jogo! Parabéns!'};
   if(sem)return{t:'EMPATE',p:'O rei não tem para onde ir: ninguém ganhou.'};
   if(s.meio>=100)return{t:'EMPATE',p:'Cinquenta lances sem captura nem avanço de soldadinho.'};
   const resto=s.b.filter(p=>p&&p.toLowerCase()!=='k');
@@ -931,12 +954,12 @@ function selecionar(q){
 }
 function atualizar(){
   const s=atual(),vez=s.v==='w'?'Reino de Marfim':'Reino Rubi';
-  $('turno').textContent=!jogando?'Fim do jogo':(modo==='ia'&&s.v==='b')?'O Reino Rubi está pensando…':'Vez do '+vez+(Motor.emXeque(s)?' — XEQUE!':'');
+  $('turno').textContent=!jogando?'Fim do jogo':modo==='online'?(s.v===minha?'Sua vez!'+(Motor.emXeque(s)?' — XEQUE!':''):'Vez de '+Online.adv()+'…'):(modo==='ia'&&s.v==='b')?'O Reino Rubi está pensando…':'Vez do '+vez+(Motor.emXeque(s)?' — XEQUE!':'');
   const g={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛'},mortos=c=>cemiterio.filter(l=>Motor.cor(l)===c).map(l=>g[l.toLowerCase()]+'\uFE0E').join('');
   $('baixas').innerHTML='';const a=document.createElement('span'),b=document.createElement('span');a.style.color='#e9dfc4';a.textContent=mortos('w');b.style.color='#ff9ab8';b.textContent=mortos('b');$('baixas').append(a,' ',b);
   botoes();
 }
-function botoes(){$('bVoltar').disabled=ocupado||estados.length<2;$('bVoltar').style.opacity=$('bVoltar').disabled?.45:1}
+function botoes(){$('bVoltar').disabled=modo==='online'||ocupado||estados.length<2;$('bVoltar').style.opacity=$('bVoltar').disabled?.45:1}
 function escolherPromo(){return new Promise(res=>{const t=$('promo');t.classList.add('ver');for(const b of t.querySelectorAll('button'))b.onclick=()=>{t.classList.remove('ver');res(b.dataset.p)}})}
 async function clicar(q){
   if(!jogando||ocupado)return;
@@ -945,8 +968,9 @@ async function clicar(q){
   if(sel!==null&&op.length){
     let m=op[0];
     if(m.promo){const g=ger;ocupado=true;const pr=await escolherPromo();if(g!==ger)return;ocupado=false;m=op.find(x=>x.promo===pr)}
+    if(modo==='online')Online.enviarLance(m);
     executar(m);
-  }else if(Motor.cor(s.b[q])===s.v&&!(modo==='ia'&&s.v==='b'))selecionar(q);
+  }else if(Motor.cor(s.b[q])===s.v&&!(modo==='ia'&&s.v==='b')&&!(modo==='online'&&s.v!==minha))selecionar(q);
   else limparMarcas();
 }
 const raio=new THREE.Raycaster(),ptr=new THREE.Vector2(),toques=new Map();let arrasto=null,pinca=0;
@@ -982,13 +1006,14 @@ escolha('modos',d=>{modo=d.m;$('niveis').style.display=modo==='ia'?'flex':'none'
 escolha('niveis',d=>nivel=+d.n);
 $('bComecar').onclick=$('bRevanche').onclick=comecar;
 $('bVer').onclick=()=>$('fim').classList.remove('ver');
-$('bNovo').onclick=()=>{interromper();sincronizar();jogando=false;atualizar();$('inicio').classList.add('ver')};
+$('bNovo').onclick=()=>{if(modo==='online'){Online.sair(true);return}interromper();sincronizar();jogando=false;atualizar();$('inicio').classList.add('ver')};
 $('bVoltar').onclick=()=>{
   if(ocupado||estados.length<2)return;interromper();limparCampo();estados.pop();
   if(modo==='ia'&&atual().v==='b'&&estados.length>1)estados.pop();
   recontar();sincronizar();jogando=true;atualizar();vezDaIA();
 };
 $('bGirar').onclick=()=>{C.lado=C.lado?0:Math.PI;C.yaw=0};
+$('bChat').onclick=()=>Online.painel();
 const rotQ=()=>$('bQ').textContent='Gráficos: '+(autoQ?'Auto':NQ[Q]);rotQ();
 const rotC=()=>$('bCen').textContent='Cenário: '+['Nenhum','Leve','Completo'][SCEN];rotC();
 $('bCen').onclick=()=>{try{localStorage.setItem('xc',String((SCEN+1)%3))}catch(e){}location.reload()};
@@ -1002,6 +1027,7 @@ $('bRapido').onclick=e=>{rapido=!rapido;e.target.classList.toggle('on',rapido)};
 $('bSimb').onclick=e=>{mostrarSimb=!mostrarSimb;e.target.classList.toggle('on',mostrarSimb);for(const p of pecas)if(p)p.simb.visible=mostrarSimb};
 
 /* ===== laço principal ===== */
+let minha='w';
 let antes=performance.now();
 function quadro(agora){
   const real=Math.min(.05,(agora-antes)/1000);antes=agora;
@@ -1042,6 +1068,132 @@ function iniciar(d){
 }
 window.claude?.hot?.ready?window.claude.hot.ready(iniciar):iniciar(window.claude?.hot?.data??{});
 window.__jogo={get q(){return Q},clicar,comecar,get estado(){return atual()},get ocupado(){return ocupado},set estado(s){interromper();limparCampo();estados=[s];recontar();sincronizar();jogando=true;atualizar()},acelerar:v=>acel=v};
+/* ===== jogo online: lobby, desafios e frases prontas (sem chat livre) ===== */
+const Online=(()=>{
+  const SB='https://kjwoxdzdohjkljjpyqgv.supabase.co',KEY='sb_publishable_bir7KV5ZHCmI_vgAK4q-wg_R1oGGjgQ';
+  const NICK=/^[A-Za-z0-9_]{3,12}$/;
+  const EMO=['😀','😂','😮','😅','😎','🔥','👍','👏','🎉','😭','🤔','❤️'];
+  const AMI=['Boa jogada! 👏','Boa sorte! 🍀','Valeu! 🤝','Ops! 😅','Bora jogar de novo? 🔁','Que partida legal! 🌟'];
+  const PRO=['Tá fácil demais! 😎','Pensa rápido, tartaruga! 🐢','Vai perder, hein! 😜','Meu rei tá tranquilão… 👑','Acorda que é a sua vez! ⏰','Isso foi o seu melhor? 🤭'];
+  const TODAS=[...EMO,...AMI,...PRO];
+  let sb=null,lobby=null,jogo=null,eu=null,adv=null,gid=null,pend=null,tmoP=null,ativo=false,vi=false,ultFala=0,ultRec=0,bolhaT;
+  const sessao=()=>{try{const s=JSON.parse(localStorage.getItem('bbg.sess'));return s&&NICK.test(s.nick||'')?s:null}catch(e){return null}};
+  async function cliente(){
+    if(sb)return sb;
+    const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+    sb=m.createClient(SB,KEY,{realtime:{params:{eventsPerSecond:10}}});return sb;
+  }
+  const msg=t=>$('lobMsg').textContent=t;
+  function fecharLobby(){$('lobby').classList.remove('ver');if(lobby&&!ativo){try{lobby.unsubscribe()}catch(e){}lobby=null}}
+  function listar(){
+    if(!lobby)return;const st=lobby.presenceState(),L=$('lobLista');L.innerHTML='';let n=0;
+    for(const k in st){const d=st[k][0];if(!d||!NICK.test(d.nick||'')||d.nick.toLowerCase()===eu.toLowerCase())continue;n++;
+      const r=document.createElement('div');r.className='jog';const nm=document.createElement('span');nm.textContent=d.nick;
+      const b=document.createElement('button');
+      if(d.livre&&!pend){b.textContent='Desafiar ⚔';b.onclick=()=>desafiar(d.nick)}else{const sm=document.createElement('small');sm.textContent=d.livre?'aguarde…':'jogando';r.append(nm,sm);L.append(r);continue}
+      r.append(nm,b);L.append(r)}
+    if(!n)msg('Ninguém mais está no lobby agora. Chame um amigo para abrir o Jogar online!');else msg('Toque em um jogador para desafiar:');
+  }
+  async function abrir(){
+    const s=sessao();$('inicio').classList.remove('ver');$('lobby').classList.add('ver');$('lobLista').innerHTML='';
+    if(!s){msg('Para jogar online, entre na sua conta pelo botão "Entrar" do site e abra o jogo de novo. 🙂');return}
+    eu=s.nick;msg('Conectando…');
+    try{
+      const c=await cliente();
+      if(lobby){listar();return}
+      lobby=c.channel('xm-lobby',{config:{presence:{key:eu.toLowerCase()},broadcast:{self:false}}});
+      lobby.on('presence',{event:'sync'},listar);
+      lobby.on('broadcast',{event:'desafio'},({payload:p})=>{
+        if(!p||!NICK.test(p.de||'')||(p.para||'').toLowerCase()!==eu.toLowerCase()||typeof p.id!=='string'||!/^[a-z0-9]{6,12}$/.test(p.id))return;
+        if(ativo||pend){lobby.send({type:'broadcast',event:'recusa',payload:{de:eu,para:p.de,id:p.id}});return}
+        convite(p);
+      });
+      lobby.on('broadcast',{event:'aceito'},({payload:p})=>{if(pend&&p&&p.id===pend.id&&(p.de||'').toLowerCase()===pend.nick.toLowerCase()){clearTimeout(tmoP);const q=pend;pend=null;comecar_(q.nick,q.id,true)}});
+      lobby.on('broadcast',{event:'recusa'},({payload:p})=>{if(pend&&p&&p.id===pend.id){clearTimeout(tmoP);msg(pend.nick+' não pode jogar agora. Tente outro amigo!');pend=null;listar()}});
+      lobby.on('broadcast',{event:'cancela'},({payload:p})=>{if(p&&$('convite').dataset.id===p.id)$('convite').classList.remove('ver')});
+      await new Promise((ok,er)=>lobby.subscribe(st=>{if(st==='SUBSCRIBED')ok();else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')er(new Error(st))}));
+      await lobby.track({nick:eu,livre:true});listar();
+    }catch(e){lobby=null;msg('Não consegui conectar. Verifique a internet e tente de novo.')}
+  }
+  const novoId=()=>Math.random().toString(36).slice(2,10).padEnd(8,'x');
+  function desafiar(nick){
+    if(pend)return;const id=novoId();pend={nick,id};
+    lobby.send({type:'broadcast',event:'desafio',payload:{de:eu,para:nick,id}});
+    msg('Desafio enviado para '+nick+'! Esperando…');listar();Som.clique();
+    tmoP=setTimeout(()=>{if(pend){lobby.send({type:'broadcast',event:'cancela',payload:{id:pend.id}});pend=null;msg('Ninguém respondeu. Tente de novo ou chame outro amigo.');listar()}},30000);
+  }
+  function convite(p){
+    const c=$('convite');c.dataset.id=p.id;$('convT').textContent=p.de+' te desafiou!';$('convP').textContent='Vamos jogar uma partida de xadrez?';
+    const B=$('convB');B.innerHTML='';
+    const a=document.createElement('button'),r=document.createElement('button');a.textContent='Aceitar ✔';r.textContent='Agora não';
+    a.onclick=async()=>{c.classList.remove('ver');await comecar_(p.de,p.id,false);lobby.send({type:'broadcast',event:'aceito',payload:{de:eu,para:p.de,id:p.id}})};
+    r.onclick=()=>{c.classList.remove('ver');lobby.send({type:'broadcast',event:'recusa',payload:{de:eu,para:p.de,id:p.id}})};
+    B.append(a,r);c.classList.add('ver');Som.ligar();Som.trompa();
+    setTimeout(()=>{if(c.dataset.id===p.id)c.classList.remove('ver')},30000);
+  }
+  async function comecar_(nick,id,desafiante){
+    adv=nick;gid=id;const cor=(parseInt(id.slice(0,4),36)%2)?'w':'b';minha=desafiante?cor:(cor==='w'?'b':'w');
+    try{
+      const c=await cliente();
+      jogo=c.channel('xm-'+id,{config:{presence:{key:eu.toLowerCase()},broadcast:{self:false}}});
+      jogo.on('broadcast',{event:'lance'},({payload:p})=>receber(p));
+      jogo.on('broadcast',{event:'fala'},({payload:p})=>falaRecebida(p));
+      jogo.on('broadcast',{event:'sair'},()=>adversarioSaiu());
+      jogo.on('presence',{event:'join'},({key})=>{if(key===adv.toLowerCase())vi=true});
+      jogo.on('presence',{event:'leave'},({key})=>{if(vi&&key===adv.toLowerCase())adversarioSaiu()});
+      await new Promise((ok,er)=>jogo.subscribe(st=>{if(st==='SUBSCRIBED')ok();else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')er(new Error(st))}));
+      await jogo.track({nick:eu});
+    }catch(e){msg('Não consegui entrar na partida. Tente de novo.');jogo=null;return}
+    ativo=true;vi=false;modo='online';
+    try{await lobby.track({nick:eu,livre:false})}catch(e){}
+    $('lobby').classList.remove('ver');$('convite').classList.remove('ver');
+    comecar();C.lado=minha==='b'?Math.PI:0;
+    $('bChat').style.display='';$('bNovo').textContent='Sair da partida';
+    $('bRevanche').textContent='Voltar ao lobby';$('bRevanche').onclick=()=>sair(false,true);
+    gritar(minha==='w'?'VOCÊ É O MARFIM!':'VOCÊ É O RUBI!',1800);atualizar();
+  }
+  function enviarLance(m){if(jogo)jogo.send({type:'broadcast',event:'lance',payload:{n:estados.length,de:m.de,para:m.para,promo:m.promo||null}})}
+  function receber(p){
+    if(!ativo||!p||ocupado||!jogando)return;
+    const s=atual();if(s.v===minha||p.n!==estados.length)return;
+    const ok=n=>Number.isInteger(n)&&n>=0&&n<64;if(!ok(p.de)||!ok(p.para))return;
+    const m=Motor.legais(s).find(x=>x.de===p.de&&x.para===p.para&&(x.promo||null)===(p.promo||null));
+    if(m)executar(m);
+  }
+  function mostrar(nome,i){
+    const t=TODAS[i];if(!t)return;const b=$('bolha');b.textContent=nome+': '+t;b.classList.add('ver');clearTimeout(bolhaT);bolhaT=setTimeout(()=>b.classList.remove('ver'),3800);
+  }
+  function falaRecebida(p){
+    const agora=Date.now();if(agora-ultRec<1000||!p||!Number.isInteger(p.i))return;ultRec=agora;mostrar(adv,p.i);Som.pop();
+  }
+  function falar(i){
+    const agora=Date.now();if(!jogo||agora-ultFala<2500)return;ultFala=agora;
+    jogo.send({type:'broadcast',event:'fala',payload:{i}});mostrar('Você',i);
+    for(const b of $('falas').querySelectorAll('button'))b.disabled=true;setTimeout(()=>{for(const b of $('falas').querySelectorAll('button'))b.disabled=false},2500);
+  }
+  function montarPainel(){
+    const f=(id,arr,off)=>{const e=$(id);e.innerHTML='';arr.forEach((t,k)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{falar(off+k);$('falas').classList.remove('ver')};e.append(b)})};
+    f('flEmo',EMO,0);f('flAmi',AMI,EMO.length);f('flPro',PRO,EMO.length+AMI.length);
+  }
+  function painel(){montarPainel();$('falas').classList.toggle('ver')}
+  function adversarioSaiu(){
+    if(!ativo||!jogando&&$('fim').classList.contains('ver'))return;
+    jogando=false;interromper();atualizar();
+    $('fimT').textContent='Seu amigo saiu';$('fimP').textContent=adv+' saiu da partida. Que tal chamar outro amigo?';$('fim').classList.add('ver');
+  }
+  function sair(avisar,paraLobby){
+    const eraAtivo=ativo;
+    if(jogo){if(avisar!==false&&eraAtivo)try{jogo.send({type:'broadcast',event:'sair',payload:{}})}catch(e){}const j=jogo;jogo=null;setTimeout(()=>{try{j.unsubscribe()}catch(e){}},300)}
+    ativo=false;vi=false;adv=null;gid=null;$('falas').classList.remove('ver');$('bChat').style.display='none';$('bNovo').textContent='Novo jogo';
+    $('bRevanche').textContent='Jogar de novo';$('bRevanche').onclick=comecar;
+    interromper();jogando=false;modo='ia';sincronizar();atualizar();$('fim').classList.remove('ver');
+    if(lobby)lobby.track({nick:eu,livre:true}).catch(()=>{});
+    if(eraAtivo||paraLobby)abrir();else $('inicio').classList.add('ver');
+  }
+  $('bOnline').onclick=()=>{Som.ligar();Som.clique();abrir()};
+  $('lobFechar').onclick=()=>{fecharLobby();$('inicio').classList.add('ver')};
+  return {enviarLance,painel,sair:(a)=>sair(a),adv:()=>adv||'amigo'};
+})();
 </script>
 </body>
 </html>
