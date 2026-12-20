@@ -73,7 +73,7 @@ addEventListener('popstate',()=>{if(!$('modal').hidden)close(false);else if(loca
 addEventListener('resize',()=>{if(cur&&!$('modal').hidden)size(cur)});
 
 /* ---------- conta e ranking ---------- */
-const C=window.Conta;let mode='login';
+const C=window.Conta||{user:null,onChange(){},top:async()=>{throw 0},myRank:async()=>null,submit:async()=>null,logout(){},signup:async()=>{throw new Error('Recarregue a página (Ctrl+F5).')},login:async()=>{throw new Error('Recarregue a página (Ctrl+F5).')},del:async()=>{}};let mode='login';
 const show=id=>{$(id).hidden=false};const hide=id=>{$(id).hidden=true};
 const medal=n=>n===1?'🥇':n===2?'🥈':n===3?'🥉':n;
 const fmt=n=>Number(n).toLocaleString('pt-BR');
