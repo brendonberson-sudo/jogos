@@ -16,7 +16,7 @@ window.GAMES = [
     "ready": true,
     "handshake": true,
     "unit": "m",
-    "v": "20261221p",
+    "v": "20261221q",
     "ranking": true,
     "featured": true
   },
@@ -34,7 +34,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "nico-esquilo",
@@ -48,7 +48,7 @@ window.GAMES = [
     "colors": ["#6fc8ff", "#2f7a43"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "bolhao",
@@ -62,7 +62,7 @@ window.GAMES = [
     "colors": ["#3fa9ff", "#12365e"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "quiz-relampago",
@@ -76,7 +76,7 @@ window.GAMES = [
     "colors": ["#ffb020", "#7a1fa8"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "corrida-de-reflexos",
@@ -90,7 +90,7 @@ window.GAMES = [
     "colors": ["#1f9d4a", "#0e2a47"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "cabo-de-guerra",
@@ -102,7 +102,7 @@ window.GAMES = [
     "colors": ["#3c82ff", "#2a8f3a"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "ligue-4",
@@ -115,7 +115,7 @@ window.GAMES = [
     "colors": ["#2e63d6", "#1a2260"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "jogo-da-velha",
@@ -128,7 +128,7 @@ window.GAMES = [
     "colors": ["#7a4fe0", "#2a1a6b"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "damas-magicas",
@@ -141,7 +141,7 @@ window.GAMES = [
     "colors": ["#3fa0ff", "#ff8f2e"],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "ferro-e-forca",
@@ -171,7 +171,7 @@ window.GAMES = [
     "ranking": true,
     "unit": "pts",
     "cover": "covers/escolinha-da-matematica.jpg",
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "tuck-pop",
@@ -186,7 +186,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "shooberry",
@@ -201,7 +201,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "counter-call",
@@ -216,7 +216,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "space-sky",
@@ -231,7 +231,7 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   },
   {
     "slug": "light-crossing",
@@ -246,6 +246,6 @@ window.GAMES = [
     ],
     "aspect": "auto",
     "ready": true,
-    "v": "20261221p"
+    "v": "20261221q"
   }
 ];

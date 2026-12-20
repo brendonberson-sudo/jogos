@@ -96,7 +96,7 @@ function gen(L){
       spots.push({x:(s0+g/2)*T,y:(h-2.5)*T});if(L>=1&&r()<.7)E.push({t:'bee',x:(s0+g/2)*T,y:(h-3.5)*T,w:3,ph:r()*6,dead:false});
       h=clamp(h,7,11);flat(3)}
     else if(k==='pad'){const n=9,s=flat(n);E.push({t:'pad',x:(s+3)*T+T/2,y:h*T,sq:0});
-      planks.push({x:s+5,y:h-4,n:3});arc(s+5,s+7,h-5.5,.4,3);spots.push({x:(s+6)*T+T/2,y:(h-5.5)*T+T/2});arc(s+8,s+n-1,h-2,1,2);flat(2)}
+      planks.push({x:s+5,y:h-4,n:3});arc(s+5,s+7,h-5.5,.4,3);spots.push({x:(s+6)*T+T/2,y:(h-5.5)*T+T/2,keep:1});arc(s+8,s+n-1,h-2,1,2);flat(2)}
     else if(k==='gaunt'){const n=12,s=flat(n);for(const dx of[3,6,9]){const t=r()<.5?'snail':(L>=1?'hog':'snail');enemy(t,s+dx,h,2)}arc(s+1,s+n-2,h-2.2,1.6,8)}
     else if(k==='spk'){const n=9,s=flat(n);const c=s+4;spikes.push({x:c,y:h-1},{x:c+1,y:h-1});arc(c-1,c+2,h-2,2.4,5);flat(0);arc(s+6,s+n-1,h-2,.6,3)}
   }
@@ -108,7 +108,7 @@ function gen(L){
   // letras
   spots.sort((a,b)=>a.x-b.x);const usable=spots.filter(s=>s.x>16*T&&s.x<(cols-14)*T);
   const LET='BOLOTA';const chosen=[];for(let i=0;i<6;i++){const idx=Math.floor((i+.5)*usable.length/6);chosen.push(usable[Math.min(usable.length-1,idx)])}
-  chosen.forEach((s,i)=>{if(!s)return;let bi=-1,bd=1e9;E.forEach((e,j)=>{if(e.t==='nut'){const d=Math.hypot(e.x-s.x,e.y-s.y);if(d<bd){bd=d;bi=j}}});if(bi>=0&&bd<T)E.splice(bi,1);E.push({t:'letter',x:s.x,y:s.y,ch:LET[i],i,got:false})});
+  chosen.forEach((s,i)=>{if(!s)return;if(1){let c=Math.floor(s.x/T);while(c>0&&(top[c]==null||top[c]<0))c--;const sr=top[c]>=0?top[c]:10;s.y=Math.max(s.y,(sr-2.3)*T+T/2)}let bi=-1,bd=1e9;E.forEach((e,j)=>{if(e.t==='nut'){const d=Math.hypot(e.x-s.x,e.y-s.y);if(d<bd){bd=d;bi=j}}});if(bi>=0&&bd<T)E.splice(bi,1);E.push({t:'letter',x:s.x,y:s.y,ch:LET[i],i,got:false})});
   E.push({t:'fin',x:fx*T,y:top[fx]*T});
   const nuts=E.filter(e=>e.t==='nut').length;
   return{cols,tiles,E,W:cols*T,H:R*T,top,fx:fx*T,nuts,th:L}
